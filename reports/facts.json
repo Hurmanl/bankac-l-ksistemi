@@ -1,0 +1,470 @@
+{
+ "meta": {
+  "n_raw": 396030,
+  "n_clean": 396029,
+  "n_train": 277220,
+  "n_valid": 59404,
+  "n_test": 59405,
+  "n_features": 35,
+  "base_rate": 0.1961270513017986,
+  "sha256": "ab721e30dab1f0dc2c42eed8e5889d0bfa50cbfc77ee5734ba13afffd7c92623",
+  "best_params": {
+   "max_depth": 5,
+   "learning_rate": 0.03,
+   "min_child_weight": 20,
+   "subsample": 0.85,
+   "colsample_bytree": 0.6,
+   "reg_lambda": 10.0
+  },
+  "trees": 929,
+  "ablation": {
+   "Ana model (rastgele ayrım)": 0.7013110900270302,
+   "Zaman bazlı: 2007-2013 eğitim, 2014 test": 0.6835269221233794,
+   "Zaman bazlı: 2007-2014 eğitim, 2015 test": 0.6959132857238861,
+   "+ verification_status": 0.7053250140684855,
+   "+ int_rate ve sub_grade (SIZINTILI, kullanılmadı)": 0.7272712698858077
+  },
+  "support": {
+   "loan_min": 500.0,
+   "loan_max": 40000.0,
+   "inc_min": 15500.285,
+   "inc_max": 300000.0,
+   "lti_max": 0.49979786571238927
+  },
+  "lr_intercept": -1.5416193313329767,
+  "seconds": 224
+ },
+ "test": [
+  {
+   "model": "Lojistik Regresyon",
+   "set": "test",
+   "esik_turu": "maliyet eşiği",
+   "threshold": 0.1666666666666666,
+   "accuracy": 0.5760121201919031,
+   "precision": 0.2756414506397931,
+   "recall": 0.7136726461247962,
+   "f1": 0.3976851519716861,
+   "roc_auc": 0.6851993289486397,
+   "pr_auc": 0.3510869909773673,
+   "brier": 0.145956793715287,
+   "log_loss": 0.4599595381986474,
+   "tn": 25903,
+   "fp": 21851,
+   "fn": 3336,
+   "tp": 8315,
+   "flagged": 30166,
+   "cost": 38531.0
+  },
+  {
+   "model": "XGBoost",
+   "set": "test",
+   "esik_turu": "maliyet eşiği",
+   "threshold": 0.1666666666666666,
+   "accuracy": 0.5870886289032909,
+   "precision": 0.283563025210084,
+   "recall": 0.7240580207707493,
+   "f1": 0.4075263882514915,
+   "roc_auc": 0.701311091824357,
+   "pr_auc": 0.3690802882618583,
+   "brier": 0.1438590884208679,
+   "log_loss": 0.453008770942688,
+   "tn": 26440,
+   "fp": 21314,
+   "fn": 3215,
+   "tp": 8436,
+   "flagged": 29750,
+   "cost": 37389.0
+  },
+  {
+   "model": "LightGBM",
+   "set": "test",
+   "esik_turu": "maliyet eşiği",
+   "threshold": 0.1666666666666666,
+   "accuracy": 0.583940745728474,
+   "precision": 0.2823007964808211,
+   "recall": 0.7270620547592481,
+   "f1": 0.4066925920591483,
+   "roc_auc": 0.7010200426126767,
+   "pr_auc": 0.3687563086092502,
+   "brier": 0.1439109282644916,
+   "log_loss": 0.4531356023549176,
+   "tn": 26218,
+   "fp": 21536,
+   "fn": 3180,
+   "tp": 8471,
+   "flagged": 30007,
+   "cost": 37436.0
+  },
+  {
+   "model": "XGBoost (kısıtsız)",
+   "set": "test",
+   "esik_turu": "maliyet eşiği",
+   "threshold": 0.1666666666666666,
+   "accuracy": 0.5866509553067923,
+   "precision": 0.2842140468227425,
+   "recall": 0.7293794524075187,
+   "f1": 0.4090394936343289,
+   "roc_auc": 0.7039493374634753,
+   "pr_auc": 0.372159169363874,
+   "brier": 0.1434975117444992,
+   "log_loss": 0.4518464803695678,
+   "tn": 26352,
+   "fp": 21402,
+   "fn": 3153,
+   "tp": 8498,
+   "flagged": 29900,
+   "cost": 37167.0
+  }
+ ],
+ "test05": [
+  {
+   "model": "Lojistik Regresyon",
+   "set": "test",
+   "esik_turu": "0,50",
+   "threshold": 0.5,
+   "accuracy": 0.8054204191566366,
+   "precision": 0.5463709677419355,
+   "recall": 0.0465196120504677,
+   "f1": 0.0857391441904611,
+   "roc_auc": 0.6851993289486397,
+   "pr_auc": 0.3510869909773673,
+   "brier": 0.145956793715287,
+   "log_loss": 0.4599595381986474,
+   "tn": 47304,
+   "fp": 450,
+   "fn": 11109,
+   "tp": 542,
+   "flagged": 992,
+   "cost": 55995.0
+  },
+  {
+   "model": "XGBoost",
+   "set": "test",
+   "esik_turu": "0,50",
+   "threshold": 0.5,
+   "accuracy": 0.8069186095446511,
+   "precision": 0.5647816750178954,
+   "recall": 0.0677195090550167,
+   "f1": 0.1209380748007357,
+   "roc_auc": 0.701311091824357,
+   "pr_auc": 0.3690802882618583,
+   "brier": 0.1438590884208679,
+   "log_loss": 0.453008770942688,
+   "tn": 47146,
+   "fp": 608,
+   "fn": 10862,
+   "tp": 789,
+   "flagged": 1397,
+   "cost": 54918.0
+  },
+  {
+   "model": "LightGBM",
+   "set": "test",
+   "esik_turu": "0,50",
+   "threshold": 0.5,
+   "accuracy": 0.8072216143422271,
+   "precision": 0.5728937728937729,
+   "recall": 0.0671187022573169,
+   "f1": 0.120159803318992,
+   "roc_auc": 0.7010200426126767,
+   "pr_auc": 0.3687563086092502,
+   "brier": 0.1439109282644916,
+   "log_loss": 0.4531356023549176,
+   "tn": 47171,
+   "fp": 583,
+   "fn": 10869,
+   "tp": 782,
+   "flagged": 1365,
+   "cost": 54928.0
+  },
+  {
+   "model": "XGBoost (kısıtsız)",
+   "set": "test",
+   "esik_turu": "0,50",
+   "threshold": 0.5,
+   "accuracy": 0.8069186095446511,
+   "precision": 0.5651547876169907,
+   "recall": 0.0673761908849025,
+   "f1": 0.1203987730061349,
+   "roc_auc": 0.7039493374634753,
+   "pr_auc": 0.372159169363874,
+   "brier": 0.1434975117444992,
+   "log_loss": 0.4518464803695678,
+   "tn": 47150,
+   "fp": 604,
+   "fn": 10866,
+   "tp": 785,
+   "flagged": 1389,
+   "cost": 54934.0
+  }
+ ],
+ "thresholds": [
+  {
+   "t": 0.1,
+   "label": "Çok temkinli",
+   "flagged": 47021,
+   "tp": 10791,
+   "fn": 860,
+   "fp": 36230,
+   "cost": 40530
+  },
+  {
+   "t": 0.16666666666666666,
+   "label": "5:1 maliyet varsayımı",
+   "flagged": 29750,
+   "tp": 8436,
+   "fn": 3215,
+   "fp": 21314,
+   "cost": 37389
+  },
+  {
+   "t": 0.2,
+   "label": "Temkinli",
+   "flagged": 22908,
+   "tp": 7202,
+   "fn": 4449,
+   "fp": 15706,
+   "cost": 37951
+  },
+  {
+   "t": 0.25,
+   "label": "Alternatif politika",
+   "flagged": 15273,
+   "tp": 5525,
+   "fn": 6126,
+   "fp": 9748,
+   "cost": 40378
+  },
+  {
+   "t": 0.3,
+   "label": "İlk PDF'deki örnek",
+   "flagged": 10153,
+   "tp": 4103,
+   "fn": 7548,
+   "fp": 6050,
+   "cost": 43790
+  },
+  {
+   "t": 0.4,
+   "label": "Yüksek risk toleransı",
+   "flagged": 4216,
+   "tp": 2015,
+   "fn": 9636,
+   "fp": 2201,
+   "cost": 50381
+  }
+ ],
+ "best_test": [
+  0.16,
+  37282.0
+ ],
+ "best_doğrulama": [
+  0.16,
+  37164.0
+ ],
+ "example": {
+  "app": {
+   "loan_amnt": 14075.0,
+   "term": 36,
+   "annual_inc": 32000.0,
+   "dti": 24.08,
+   "emp_length": 5.0,
+   "credit_history_years": 14.91854893908282,
+   "open_acc": 7.0,
+   "pub_rec": 0.0,
+   "revol_bal": 4948.0,
+   "revol_util": 25.8,
+   "total_acc": 10.0,
+   "mort_acc": 0.0,
+   "pub_rec_bankruptcies": 0.0,
+   "home_ownership": "OWN",
+   "purpose": "debt_consolidation",
+   "application_type": "INDIVIDUAL"
+  },
+  "pd": 0.31275349855422974,
+  "score": 557,
+  "cls": "Yüksek",
+  "lr_z": -1.059923726030688,
+  "lr_raw": 0.2573240310217614,
+  "lr_pd": 0.25712884877944997,
+  "a": 1.0087181798764473,
+  "b": 0.008219035357065904,
+  "factors": [
+   "Kredi kullanım oranı (%) (25.8), model tahmininde riski azaltan yönde etkili (log-odds -0.27).",
+   "Döner kredi bakiyesi (4,948), model tahmininde riski artıran yönde etkili (log-odds +0.26).",
+   "Kredi/gelir oranı (%44.0), model tahmininde riski artıran yönde etkili (log-odds +0.24).",
+   "Vade (ay) (36), model tahmininde riski azaltan yönde etkili (log-odds -0.21).",
+   "Yıllık gelir (32,000), model tahmininde riski artıran yönde etkili (log-odds +0.19)."
+  ],
+  "opt": {
+   "0.16666666666666666": {
+    "best": {
+     "loan_amnt": 1500.0,
+     "term": 36.0,
+     "pd": 0.16344229876995087
+    },
+    "tried": 160
+   },
+   "0.3": {
+    "best": {
+     "loan_amnt": 11000.0,
+     "term": 36.0,
+     "pd": 0.2806720435619354
+    },
+    "tried": 160
+   }
+  },
+  "income": {
+   "+%10": 0.2850431799888611,
+   "+%20": 0.26207005977630615,
+   "+%30": 0.23794704675674438
+  },
+  "term60": 0.46656930446624756
+ },
+ "mc": {
+  "rho0.0": {
+   "expected_analytic": 1336514.4763119088,
+   "mean": 1335961.283625,
+   "std": 90272.56852274339,
+   "p95": 1488895.875,
+   "p99": 1546321.0500000003,
+   "exposure": 13766500.0,
+   "es99": 1577537.325
+  },
+  "rho0.1": {
+   "expected_analytic": 1336514.4763119088,
+   "mean": 1336255.479,
+   "std": 539016.9773462729,
+   "p95": 2323295.9999999986,
+   "p99": 2837518.762500001,
+   "exposure": 13766500.0,
+   "es99": 3093527.475
+  }
+ },
+ "mc_stress": {
+  "Baz senaryo": {
+   "expected_analytic": 1336514.4763119088,
+   "mean": 1336255.479,
+   "std": 539016.9773462729,
+   "p95": 2323295.9999999986,
+   "p99": 2837518.762500001,
+   "exposure": 13766500.0,
+   "es99": 3093527.475
+  },
+  "Hafif stres (PD x1,25)": {
+   "expected_analytic": 1670643.095389886,
+   "mean": 1670016.9724,
+   "std": 589610.170617192,
+   "p95": 2721622.5,
+   "p99": 3247285.5,
+   "exposure": 13766500.0,
+   "es99": 3497825.815
+  },
+  "Sert stres (PD x1,5)": {
+   "expected_analytic": 2004425.8893604274,
+   "mean": 2003544.97425,
+   "std": 617947.4019157243,
+   "p95": 3092706.0,
+   "p99": 3599526.2625,
+   "exposure": 13766500.0,
+   "es99": 3836338.2
+  },
+  "Aşırı stres (PD x2)": {
+   "expected_analytic": 2647410.9850817947,
+   "mean": 2646759.659325,
+   "std": 619840.3173579304,
+   "p95": 3701700.5625,
+   "p99": 4170252.8250000007,
+   "exposure": 13766500.0,
+   "es99": 4373328.9075
+  }
+ },
+ "renter": {
+  "renters": 16446,
+  "n_high": 2345,
+  "rate_high": 1.0,
+  "n_low": 14101,
+  "rate_low": 0.20190057442734557,
+  "owners_high": 0.23572867696440564
+ },
+ "importance": [
+  "Vade (ay)",
+  "Kredi kullanım oranı (%)",
+  "Döner kredi bakiyesi",
+  "Borç/gelir oranı (%)",
+  "Yıllık gelir",
+  "Kredi/gelir oranı"
+ ],
+ "lr_coef": [
+  {
+   "feature": "term",
+   "beta_std": 0.375331871433825,
+   "mean": 41.69889618353654,
+   "std": 10.212545749917092,
+   "odds_ratio_1sd": 1.4554743648394324
+  },
+  {
+   "feature": "dti",
+   "beta_std": 0.2369465145518982,
+   "mean": 17.344900656518288,
+   "std": 8.128665561313031,
+   "odds_ratio_1sd": 1.267373329932005
+  },
+  {
+   "feature": "revol_util",
+   "beta_std": 0.2319701682610866,
+   "mean": 53.80290624774548,
+   "std": 24.356619435848906,
+   "odds_ratio_1sd": 1.2610821079949908
+  },
+  {
+   "feature": "loan_to_income",
+   "beta_std": 0.2073650436574452,
+   "mean": 0.2133184756566147,
+   "std": 0.1117498409400086,
+   "odds_ratio_1sd": 1.230431651079137
+  },
+  {
+   "feature": "home_ownership=RENT",
+   "beta_std": 0.1479664382704175,
+   "mean": 0.4027559339153019,
+   "std": 0.490452435625836,
+   "odds_ratio_1sd": 1.159473981757723
+  },
+  {
+   "feature": "revol_bal",
+   "beta_std": -0.138032880685497,
+   "mean": 15477.008882061173,
+   "std": 15668.580073763776,
+   "odds_ratio_1sd": 0.8710700498945626
+  },
+  {
+   "feature": "open_acc_ratio",
+   "beta_std": 0.1186595556225496,
+   "mean": 0.4834578803167288,
+   "std": 0.1734583562928417,
+   "odds_ratio_1sd": 1.1259865172498094
+  },
+  {
+   "feature": "pub_rec",
+   "beta_std": 0.1084304933143056,
+   "mean": 0.1730069980520886,
+   "std": 0.4581206270547782,
+   "odds_ratio_1sd": 1.1145274387376558
+  },
+  {
+   "feature": "purpose=small_business",
+   "beta_std": 0.0906619755032075,
+   "mean": 0.0146201572758098,
+   "std": 0.120026698184364,
+   "odds_ratio_1sd": 1.094898840070086
+  },
+  {
+   "feature": "purpose=credit_card",
+   "beta_std": -0.0900071063878144,
+   "mean": 0.209613303513455,
+   "std": 0.407032635673887,
+   "odds_ratio_1sd": 0.913924690544867
+  }
+ ]
+}

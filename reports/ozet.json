@@ -1,0 +1,35 @@
+{
+  "n_raw": 396030,
+  "n_clean": 396029,
+  "n_train": 277220,
+  "n_valid": 59404,
+  "n_test": 59405,
+  "n_features": 35,
+  "base_rate": 0.1961270513017986,
+  "sha256": "ab721e30dab1f0dc2c42eed8e5889d0bfa50cbfc77ee5734ba13afffd7c92623",
+  "best_params": {
+    "max_depth": 5,
+    "learning_rate": 0.03,
+    "min_child_weight": 20,
+    "subsample": 0.85,
+    "colsample_bytree": 0.6,
+    "reg_lambda": 10.0
+  },
+  "trees": 929,
+  "ablation": {
+    "Ana model (rastgele ayrım)": 0.7013110900270302,
+    "Zaman bazlı: 2007-2013 eğitim, 2014 test": 0.6835269221233794,
+    "Zaman bazlı: 2007-2014 eğitim, 2015 test": 0.6959132857238861,
+    "+ verification_status": 0.7053250140684855,
+    "+ int_rate ve sub_grade (SIZINTILI, kullanılmadı)": 0.7272712698858077
+  },
+  "support": {
+    "loan_min": 500.0,
+    "loan_max": 40000.0,
+    "inc_min": 15500.285,
+    "inc_max": 300000.0,
+    "lti_max": 0.49979786571238927
+  },
+  "lr_intercept": -1.5416193313329767,
+  "seconds": 224
+}
