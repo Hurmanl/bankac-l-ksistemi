@@ -193,42 +193,24 @@ def set_application(app, label):
 
 
 def example_application(i):
-    """Test setinden gerçek bir kayıt (eğitimde kullanılmadı)."""
+    """Test setinden gerçek bir kayıt (eğitimde kullanılmadı). Vade veri setinde yoktur, varsayılan değer atanır."""
     row = bundle()["examples"].iloc[i]
-    app = {}
-    for k in ["loan_amnt", "term", "annual_inc", "dti", "emp_length", "credit_history_years", "open_acc", "pub_rec",
-              "revol_bal", "revol_util", "total_acc", "mort_acc", "pub_rec_bankruptcies", "home_ownership", "purpose", "application_type"]:
-        v = row[k]
-        if isinstance(v, str):
-            app[k] = v
-        elif v != v:          # NaN
-            app[k] = None
-        else:
-            app[k] = int(v) if k == "term" else round(float(v), 2)
-    return app
+    app = {k: None if row[k] != row[k] else float(row[k]) for k in C.RAW_NUMERIC}
+    return {**app, **{k: str(row[k]) for k in C.RAW_CATEGORICAL}, "term": C.DEFAULT_TERM}
 
 
 @st.cache_data
 def typical():
     """Eğitimde kullanılmamış gerçek örnek kayıtlardan tipik değerler."""
     ex = bundle()["examples"]
-    return {"loan_to_income": float((ex.loan_amnt / ex.annual_inc).median()), "emp_length": float(ex.emp_length.median()),
-            "home_ownership": str(ex.home_ownership.mode()[0]), "purpose": str(ex.purpose.mode()[0])}
-
-
-def first_example():
-    """Taslaklarda kullanılan örnek (14.075 $, 32.000 $ gelir); bulunamazsa ilk test kaydı."""
-    ex = bundle()["examples"]
-    hit = ex.index[(ex.loan_amnt == 14075) & (ex.annual_inc == 32000)]
-    return int(hit[0]) if len(hit) else 0
+    return {"loan_to_income": float((ex.loan_amnt / ex.annual_inc).median()), "emp_length": float(ex.emp_length.median())}
 
 
 def require_application():
     if "app" not in st.session_state:
         st.info("Henüz bir başvuru hesaplanmadı. 'Başvuru Analizi' sayfasından girin ya da örnek bir kayıt yükleyin.")
         if st.button("Örnek başvuru yükle", type="primary", key="load_example"):
-            i = first_example()
-            set_application(example_application(i), f"Test örneği #{i + 1}")
+            set_application(example_application(0), "Test örneği #1")
             st.rerun()
         st.stop()
     return st.session_state.app

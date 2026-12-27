@@ -1,13 +1,13 @@
-Kriter,LendingClub alt kümesi,Credit Risk Dataset,German Credit
-Kayıt sayısı,396.030,32.581,1.000
-Değişken sayısı,27 (hedef dahil),12 (hedef dahil),20 + hedef (UCI)
-Temerrüt / kötü oranı,"%19,61","%21,82",%30 (UCI)
-Eksik hücre oranı,"%0,8","%1,03",Yok (UCI)
+Kriter,Credit Risk Dataset (seçilen),LendingClub alt kümesi,German Credit
+Kayıt sayısı,32.581,396.030,1.000
+Değişken sayısı,12 (hedef dahil),27 (hedef dahil),20 + hedef (UCI)
+Temerrüt / kötü oranı,"%21,82","%19,61",%30 (UCI)
+Yaş bilgisi,Var,Yok,Var
 Gelir bilgisi,Var (yıllık),Var (yıllık),Yok
 Kredi tutarı,Var,Var,Var
-Vade,36 / 60 ay,Yok,Var (ay)
-Güvenilirlik,Gerçek platform; üçüncü taraf alt küme,Kaynağı belirsiz; simüle olduğu belirtilir,Akademik klasik (1994)
-What-If uygunluğu,Yüksek,Orta (vade yok),Düşük (gelir yok)
-Sızıntı riski,"Yüksek (faiz, not, adres)","Yüksek (faiz, not; kiracı eşiği)",Düşük
-Akademik kullanım,"Uygun, sınırlılık belirtilerek",Dikkatli,Uygun
-Lisans / erişim,Özgün platform indirmeye kapalı; lisans net değil,Kaggle'da CC0 beyanı,"UCI, CC BY 4.0"
+Vade,Yok,36 / 60 ay,Var (ay)
+Güvenilirlik,Kaynağı belgelenmemiş; yapay eşikler var,Gerçek platform; üçüncü taraf alt küme,Akademik klasik (1994)
+What-If uygunluğu,Tutar ve gelir için uygun; vade yok,"Tutar, gelir ve vade",Düşük (gelir yok)
+Sızıntı riski,Faiz ve kredi notu (çıkarıldı),"Faiz, not, adres",Düşük
+"Denemedeki ROC-AUC (XGBoost, test)","0,869 (yapay eşikler hariç 0,766)","0,701",Denenmedi
+Lisans / erişim,Kaggle'da CC0 beyanı,Özgün platform indirmeye kapalı; lisans net değil,"UCI, CC BY 4.0"

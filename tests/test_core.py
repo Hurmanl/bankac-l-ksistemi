@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from kredi_risk import config as C, engine, montecarlo, reporting, storage
-from kredi_risk.data import load_raw, clean, split, sha256
+from kredi_risk.data import load_raw, clean, clean_steps, split, sha256, artifact_masks
 from kredi_risk.model import save_bundle, load_bundle
 
 
@@ -20,7 +20,8 @@ def test_eksik_istege_bagli_alan_uyari_verir_ve_tahmin_yapilir(app, support, mod
 
 
 @pytest.mark.parametrize("field,value", [("annual_inc", -5000), ("annual_inc", 0), ("loan_amnt", -1), ("loan_amnt", 0),
-                                         ("loan_amnt", 90000), ("term", 48), ("dti", 150), ("open_acc", 99),
+                                         ("loan_amnt", 90000), ("term", 40), ("age", 15), ("age", 130), ("emp_length", 25),
+                                         ("credit_history_years", -1), ("prior_default", "?"),
                                          ("home_ownership", "XYZ"), ("annual_inc", float("inf"))])
 def test_gecersiz_girdiler_reddedilir(app, support, field, value):
     app[field] = value
@@ -39,7 +40,7 @@ def test_sizinti_yasak_sutun_yok(bundle):
 
 
 def test_sizinti_yasak_sutun_degisse_de_tahmin_degismez(app, model):
-    extra = dict(app, int_rate=30.0, grade="G", sub_grade="G5", installment=999.0, address="x 11650", loan_status="Charged Off")
+    extra = dict(app, int_rate=30.0, grade="G", loan_percent_income=0.83, default=1)
     assert engine.predict_one(model, extra) == engine.predict_one(model, app)
 
 
@@ -57,17 +58,43 @@ def test_donusum_istatistikleri_yalniz_egitimden(bundle):
     assert bundle["builder"].medians["annual_inc"] == pytest.approx(tr.annual_inc.median())
 
 
-def test_oran_ve_dti_guncellenir(app):
+def test_temizlik_adimlari():
+    df, steps = clean_steps(load_raw())
+    assert [n for _, n in steps] == [32581, 32416, 32411, 32409] and len(df) == 32409
+    assert not df.duplicated().any() and df.age.max() < 100
+
+
+def test_yapay_esikler_veride_var():
+    """Raporda yazdığımız yapay kurallar gerçekten veride mi?"""
+    df = clean(load_raw())
+    m = artifact_masks(df)
+    assert df.default[m["kiraci_oran"]].mean() == 1.0 and m["kiraci_oran"].sum() == 2247
+    assert df.default[m["kiraci_tadilat"]].mean() == 1.0 and df.default[m["dusuk_gelir"]].mean() > .8
+
+
+def test_yapay_bolge_uyarisi(app, support):
+    assert not engine.support_warnings(app, support)
+    app.update(home_ownership="RENT", loan_amnt=20000.0)
+    assert any("Yapay veri kalıbı" in w for w in engine.support_warnings(app, support))
+
+
+def test_oran_guncellenir(app):
     new = engine.scenario(app, loan_amnt=30000, annual_inc=75000)
     assert engine.ratios(new)["Kredi/gelir oranı"] == pytest.approx(0.4)
-    assert new["dti"] == pytest.approx(18 * 60000 / 75000)
-    assert app["loan_amnt"] == 15000          # asıl başvuru değişmez
+    assert app["loan_amnt"] == 8000          # asıl başvuru değişmez
 
 
-def test_whatif_monoton(app, model):
-    amounts = [engine.predict_one(model, engine.scenario(app, loan_amnt=a)) for a in range(2000, 30001, 2000)]
-    incomes = [engine.predict_one(model, engine.scenario(app, annual_inc=i)) for i in range(40000, 120001, 8000)]
+def test_vade_riski_degistirmez(app, model):
+    assert engine.predict_one(model, engine.scenario(app, term=60)) == engine.predict_one(model, app)
+
+
+@pytest.mark.parametrize("home", ["OWN", "MORTGAGE", "RENT"])
+def test_whatif_monoton(app, model, home):
+    app["home_ownership"] = home
+    amounts = [engine.predict_one(model, engine.scenario(app, loan_amnt=a)) for a in range(1000, 35001, 1000)]
+    incomes = [engine.predict_one(model, engine.scenario(app, annual_inc=i)) for i in range(15000, 200001, 5000)]
     assert np.all(np.diff(amounts) >= -1e-6) and np.all(np.diff(incomes) <= 1e-6)
+    assert engine.predict_one(model, {**app, "prior_default": "Y"}) >= engine.predict_one(model, app)
 
 
 def test_esik_degisince_sonuc_degisir(app, model, support):
@@ -81,7 +108,7 @@ def test_maksimum_tutar_dogrulama(app, model, support):
     assert r["best"] and r["best"]["pd"] <= 0.20 and r["tried"] == len(r["grid"])
     bigger = r["grid"][(r["grid"].loan_amnt > r["best"]["loan_amnt"])]
     assert not bigger.uygun.any()
-    check = engine.scenario(app, loan_amnt=r["best"]["loan_amnt"], term=int(r["best"]["term"]))
+    check = engine.scenario(app, loan_amnt=r["best"]["loan_amnt"])
     assert engine.predict_one(model, check) == pytest.approx(r["best"]["pd"], abs=1e-6)
 
 
@@ -96,7 +123,7 @@ def test_gecersiz_arama_parametresi(app, model, support):
 
 def test_destek_disi_oneri_uretilmez(app, model, support):
     app["annual_inc"] = 20000.0
-    r = engine.optimize(model, app, support, 0.9)
+    r = engine.optimize(model, app, support, 0.999)
     assert r["best"]["loan_amnt"] / 20000 <= support["lti_max"]
 
 
@@ -159,3 +186,5 @@ def test_puan_ve_taksit():
     assert engine.points(0.313) == pytest.approx(68.7)
     assert engine.installment(12000, 12, 0) == pytest.approx(1000)
     assert engine.installment(15000, 36, 11) == pytest.approx(491.08, abs=.01)
+    plan = engine.payment_plan(15000, 36, 11)
+    assert plan["total"] == pytest.approx(36 * plan["monthly"]) and plan["interest"] == pytest.approx(plan["total"] - 15000)

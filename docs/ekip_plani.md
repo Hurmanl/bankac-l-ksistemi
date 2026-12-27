@@ -34,5 +34,5 @@ Her hafta 45 dakikalık "öğretme oturumu": bir kişi kendi bölümünü yedeğ
 - Dal adları: `feature/eda`, `feature/model`, `feature/whatif`, `feature/ui`.
 - Her iş için Issue; Pull Request en az bir ekip arkadaşının onayıyla birleşir.
 - Birleştirmeden önce `python -m pytest -q` geçmeli.
-- Veri dosyası ve model paketi Git'e eklenmez (`.gitignore`).
+- Veri dosyası Git'e eklenmez (`.gitignore`); model paketi eklenir ki uygulama hemen açılsın.
 - Commit mesajı: `model: Platt kalibrasyonu eklendi` biçiminde.

@@ -1,6 +1,7 @@
 """14 keşifsel grafik + model grafikleri. Yorumlardaki sayılar doğrudan veriden hesaplanır.
 Çalıştırma:  python -m scripts.eda"""
 import json
+import re
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -9,7 +10,7 @@ import pandas as pd
 import seaborn as sns
 import shap
 from kredi_risk import config as C
-from kredi_risk.data import load_raw, clean, split
+from kredi_risk.data import load_raw, clean, split, artifact_masks
 from kredi_risk.model import load_bundle
 
 NAVY, BLUE, GREEN, ORANGE, RED = "#0F172A", "#2563EB", "#10B981", "#F59E0B", "#EF4444"
@@ -17,16 +18,27 @@ sns.set_theme(style="whitegrid", font="DejaVu Sans")
 notes = []
 
 
+def tr_numbers(t):
+    """55,000 USD -> 55.000 $ ve 0.32 -> 0,32"""
+    t = re.sub(r"\d{1,3}(?:,\d{3})+", lambda m: m[0].replace(",", "\0"), t)
+    t = re.sub(r"(?<=\d)\.(?=\d{2}\b(?!\d))", ",", t)
+    return t.replace("\0", ".").replace(" USD", " $")
+
+
 def save(name, title, comment):
     plt.title(title, fontweight="bold", color=NAVY) if len(plt.gcf().axes) == 1 else plt.suptitle(title, fontweight="bold", color=NAVY)
     plt.tight_layout()
     plt.savefig(C.FIG_DIR / f"{name}.png", dpi=150)
     plt.close("all")
-    notes.append(dict(file=f"{name}.png", title=title, comment=comment))
+    notes.append(dict(file=f"{name}.png", title=title, comment=tr_numbers(comment)))
 
 
 def pct(x):
     return f"%{x*100:.1f}".replace(".", ",")
+
+
+def dec3(x):
+    return f"{x:.3f}".replace(".", ",")
 
 
 def rate_plot(series, y, name, title, xlabel, comment_fn, labels=None, order=None, rot=0):
@@ -62,7 +74,7 @@ def main():
 
     plt.figure(figsize=(7, 4.5))
     v = df.default.value_counts().sort_index()
-    plt.bar(["Fully Paid (0)", "Charged Off (1)"], v.values, color=[GREEN, RED])
+    plt.bar(["Ödedi (0)", "Temerrüt (1)"], v.values, color=[GREEN, RED])
     for i, n in enumerate(v.values):
         plt.text(i, n, f"{n:,} ({pct(n/len(df))})", ha="center", va="bottom")
     save("01_temerrut_dagilimi", "Temerrüt dağılımı",
@@ -81,12 +93,8 @@ def main():
          f"Tutarlar {df.loan_amnt.min():,.0f}-{df.loan_amnt.max():,.0f} USD arasındadır, medyan {df.loan_amnt.median():,.0f} USD. "
          "Yuvarlak tutarlarda yığılma vardır. Sistem bu aralığın dışında öneri üretmez.")
 
-    plt.figure(figsize=(6, 4.5))
-    t = df.term.value_counts().sort_index()
-    plt.bar([f"{i} ay" for i in t.index], t.values, color=[BLUE, NAVY])
-    save("04_vade", "Vade dağılımı", f"Kredilerin {pct(t[36]/len(df))} kadarı 36 ay, {pct(t[60]/len(df))} kadarı 60 ay vadelidir. "
-         "Veri yalnızca bu iki vadeyi desteklediği için simülasyon da bunlarla sınırlıdır.")
-
+    rate_plot(train.prior_default, y, "04_gecmis_odememe", "Geçmişte ödememe ve temerrüt ilişkisi", "Geçmişte ödememe kaydı",
+              lambda h, hv, l, lv: f"Kaydı olanlarda temerrüt {hv}, olmayanlarda {lv}. Başvuru anında bilinen en güçlü geçmiş bilgisidir.", labels=C.TR_VALUES)
     rate_plot(quintiles(train.annual_inc), y, "05_gelir_temerrut", "Gelir ve temerrüt ilişkisi", "Gelir dilimi (USD)",
               lambda h, hv, l, lv: f"En yüksek temerrüt {h} diliminde ({hv}), en düşük {l} diliminde ({lv}). Gelir arttıkça risk azalma eğilimindedir.")
     rate_plot(quintiles(train.loan_amnt), y, "06_tutar_temerrut", "Kredi tutarı ve temerrüt ilişkisi", "Tutar dilimi (USD)",
@@ -94,43 +102,52 @@ def main():
     lti = train.loan_amnt / train.annual_inc
     rate_plot(quintiles(lti), y, "07_kredi_gelir", "Kredi/gelir oranı ve temerrüt ilişkisi", "Kredi/gelir dilimi",
               lambda h, hv, l, lv: f"Kredi/gelir oranı yükseldikçe temerrüt belirgin artar ({l}: {lv}; {h}: {hv}). What-if analizinin temel mekanizmasıdır.")
-    rate_plot(train.term, y, "08_vade_temerrut", "Vade ve temerrüt ilişkisi", "Vade (ay)",
-              lambda h, hv, l, lv: f"{h} ay vadede temerrüt {hv}, {l} ay vadede {lv}. 60 ayı seçen borçlular farklı bir profil olabilir; "
-                                   "bu fark vadenin tek başına neden olduğu anlamına gelmez.")
-    rate_plot(train.emp_length.fillna(-1).astype(int), y, "09_calisma_suresi", "Çalışma süresi ve temerrüt ilişkisi", "Çalışma süresi (yıl)",
-              lambda h, hv, l, lv: f"En yüksek oran '{h}' grubunda ({hv}), en düşük '{l}' grubunda ({lv}). Yıllar arasındaki fark küçüktür; bilginin boş olması ayrıca risk işaretidir.",
-              labels={-1: "Boş", 0: "<1", 10: "10+"}, order=[-1] + list(range(11)))
+    m = artifact_masks(df)
+    lt = (df.loan_amnt / df.annual_inc)
+    bins = pd.cut(lt, np.arange(0, .62, .02))
+    plt.figure(figsize=(9, 4.8))
+    for home, col in (("RENT", RED), ("MORTGAGE", BLUE), ("OWN", GREEN)):
+        g = df[df.home_ownership == home].groupby(bins, observed=True).default.agg(["mean", "size"])
+        g = g[g["size"] >= 15]
+        plt.plot([i.mid for i in g.index], g["mean"] * 100, marker="o", ms=4, color=col, label=C.TR_VALUES[home])
+    plt.axvline(.31, color=NAVY, ls="--", lw=1, label="%31 sınırı"); plt.xlabel("Kredi/gelir oranı"); plt.ylabel("Temerrüt oranı (%)"); plt.legend()
+    save("08_yapay_esik", "Kiracılarda yapay kredi/gelir eşiği",
+         f"Kredi/gelir oranı %31 ve üstü olan {int(m['kiraci_oran'].sum()):,} kiracının tamamı temerrüttür; bu sınırın altında oran "
+         f"{pct(df.default[(df.home_ownership == 'RENT') & (lt < .31)].mean())}. ".replace(",", ".", 1) +
+         "Gerçek davranış böyle keskin bir basamak oluşturmaz; bu, verinin üretiminden veya işlenmesinden gelen yapay bir kurala işaret eder.")
+    rate_plot(pd.cut(train.emp_length.fillna(-1), [-2, -.5, 0, 2, 5, 10, 60], labels=["Boş", "0", "1-2", "3-5", "6-10", "10+"]), y, "09_calisma_suresi", "Çalışma süresi ve temerrüt ilişkisi", "Çalışma süresi (yıl)",
+              lambda h, hv, l, lv: f"En yüksek oran '{h}' grubunda ({hv}), en düşük '{l}' grubunda ({lv}). Çalışma süresi arttıkça risk azalma eğilimindedir; bilginin boş olması da risk işaretidir.")
     hr = y.groupby(train.home_ownership).mean()
     rate_plot(train.home_ownership, y, "10_konut", "Konut sahipliği ve temerrüt ilişkisi", "Konut durumu",
               lambda h, hv, l, lv: f"Kiracılarda temerrüt {pct(hr['RENT'])}, ev sahiplerinde {pct(hr['OWN'])}, konut kredililerde {pct(hr['MORTGAGE'])}. "
                                    "'Diğer' grubu çok küçük olduğundan yorumlanmamalıdır.", labels=C.TR_VALUES)
     rate_plot(train.purpose, y, "11_kredi_amaci", "Kredi kullanım amacı analizi", "Amaç",
-              lambda h, hv, l, lv: f"En riskli amaç '{h}' ({hv}), en az riskli '{l}' ({lv}).", labels=C.TR_VALUES, rot=40)
+              lambda h, hv, l, lv: f"En riskli amaç '{h}' ({hv}), en az riskli '{l}' ({lv}).", labels=C.TR_VALUES, rot=20)
 
-    num = train[["loan_amnt", "term", "annual_inc", "dti", "emp_length", "credit_history_years", "open_acc",
-                 "pub_rec", "revol_bal", "revol_util", "total_acc", "mort_acc", "pub_rec_bankruptcies", "default"]]
+    num = train[C.RAW_NUMERIC + ["default"]].assign(loan_to_income=train.loan_amnt / train.annual_inc)
     corr = num.rename(columns={**C.LABELS, "default": "Temerrüt"}).corr(method="spearman")
-    plt.figure(figsize=(11, 9))
-    sns.heatmap(corr, cmap="RdBu_r", vmin=-1, vmax=1, annot=True, fmt=".2f", annot_kws={"size": 7})
+    plt.figure(figsize=(8.5, 7))
+    sns.heatmap(corr, cmap="RdBu_r", vmin=-1, vmax=1, annot=True, fmt=".2f", annot_kws={"size": 9})
     pairs = corr.where(np.triu(np.ones(corr.shape, bool), 1)).stack().sort_values(key=abs, ascending=False).head(3)
     save("12_korelasyon", "Korelasyon ısı haritası (Spearman)",
          "En güçlü ilişkiler: " + "; ".join(f"{a} - {b} ({v:.2f})" for (a, b), v in pairs.items()) +
-         ". Temerrütle tekil korelasyonlar zayıftır; tahmin birçok zayıf sinyalin birleşimine dayanır.")
+         f". Temerrütle en güçlü ilişki kredi/gelir oranındadır ({corr.loc[C.LABELS['loan_to_income'], 'Temerrüt']:.2f}).")
 
     miss = raw.isna().mean().mul(100).sort_values(ascending=False)
     miss = miss[miss > 0]
     plt.figure(figsize=(9, 4.5)); plt.barh(miss.index[::-1], miss.values[::-1], color=ORANGE); plt.xlabel("Eksik oranı (%)")
     save("13_eksik_veri", "Eksik veri grafiği",
-         f"En çok eksik alan mort_acc ({pct(miss['mort_acc']/100)}), ardından emp_title ve emp_length. Sayısal eksikler yalnızca "
-         "eğitim verisinden öğrenilen medyanla doldurulur.")
+         f"Yalnızca iki sütunda eksik vardır: faiz oranı ({pct(miss['loan_int_rate']/100)}, zaten modele girmez) ve çalışma süresi "
+         f"({pct(miss['person_emp_length']/100)}). Çalışma süresi eksikleri yalnızca eğitim verisinden öğrenilen medyanla doldurulur.")
 
-    cols = ["annual_inc", "loan_amnt", "dti", "revol_bal", "revol_util", "open_acc"]
+    cols = ["annual_inc", "loan_amnt", "age", "emp_length", "credit_history_years"]
     fig, ax = plt.subplots(2, 3, figsize=(11, 6))
     for a, c in zip(ax.ravel(), cols):
         a.boxplot(df[c].dropna(), vert=True, flierprops={"markersize": 2}); a.set_title(C.LABELS[c], fontsize=10); a.set_xticks([])
+    ax.ravel()[-1].axis("off")
     save("14_aykiri_degerler", "Aykırı değer grafikleri",
-         f"Ham veride DTI 9999'a, kredi kullanım oranı %892'ye ulaşır. DTI>100 ({int((raw.dti>100).sum())} kayıt) ve kullanım>%150 "
-         f"({int((raw.revol_util>150).sum())} kayıt) mantıksız kabul edilip eksik sayılmıştır. Grafikler bu temizlikten sonraki durumu gösterir.")
+         f"Ham veride 100 yaş ve üstü {int((raw.person_age >= 100).sum())} kayıt ve yaşla çelişen çalışma süreleri (ör. 22 yaşında 123 yıl) vardı; "
+         "bu hatalı kayıtlar silinmiştir. Grafikler temizlikten sonraki durumu gösterir. Kalan uç değerler eğitimden öğrenilen %99,5 sınırında kırpılır.")
 
     # ---- model grafikleri ----
     b = load_bundle(); curves = b["curves"]
@@ -144,9 +161,9 @@ def main():
         if key != "pr":
             plt.plot([0, 1], [0, 1], "k--", lw=1)
         if key == "cal":
-            plt.xlim(0, .65); plt.ylim(0, .65)
+            plt.xlim(0, 1); plt.ylim(0, 1)
         plt.xlabel(xl); plt.ylabel(yl); plt.legend()
-        save(name, title, {"roc": "Eğri köşeye yaklaştıkça ayırma gücü artar. XGBoost ve LightGBM, lojistik regresyonun biraz üzerindedir.",
+        save(name, title, {"roc": "Eğri köşeye yaklaştıkça ayırma gücü artar. XGBoost ve LightGBM, lojistik regresyonun belirgin üzerindedir. Skorun bir kısmı yapay eşiklerden gelir.",
                            "pr": f"Taban çizgisi temerrüt oranıdır ({pct(b['meta']['base_rate'])}). Dengesiz sınıflarda PR eğrisi ROC'tan daha bilgilendiricidir.",
                            "cal": "Noktalar köşegene yakınsa '%20 risk' diyen grubun yaklaşık %20'si gerçekten temerrüde düşmüştür."}[key])
     res = pd.read_csv(C.REPORT_DIR / "model_sonuclari.csv")
@@ -157,16 +174,16 @@ def main():
         sns.heatmap([[r.tn, r.fp], [r.fn, r.tp]], annot=True, fmt="d", cmap="Blues", cbar=False, ax=a,
                     xticklabels=["Eşik altı", "Eşik üstü"], yticklabels=["Ödedi", "Temerrüt"])
         a.set_title(n)
-    save("18_karisiklik", "Karışıklık matrisleri (test, eşik %16,67)", "Sol alt hücre (kaçırılan temerrüt) 5 kat maliyetlidir; düşük eşik bu hücreyi küçültürken yanlış alarmı artırır.")
+    save("18_karisiklik", "Karışıklık matrisleri (test, eşik %25)", "Sol alt hücre (kaçırılan temerrüt) 3 kat maliyetlidir; düşük eşik bu hücreyi küçültürken yanlış alarmı artırır.")
     sw = pd.read_csv(C.REPORT_DIR / "esik_taramasi.csv")
     sw = sw[(sw.model == "XGBoost") & (sw.set == "doğrulama")]
     best = sw.loc[sw.cost.idxmin()]
     plt.figure(figsize=(9, 4.5)); plt.plot(sw.threshold, sw.cost, color=BLUE)
-    plt.axvline(C.DEFAULT_THRESHOLD, color=RED, ls="--", label="Teorik %16,67")
+    plt.axvline(C.DEFAULT_THRESHOLD, color=RED, ls="--", label="Teorik %25")
     plt.axvline(best.threshold, color=GREEN, ls=":", label=f"Doğrulamada en düşük {pct(best.threshold)}")
     plt.xlabel("Eşik"); plt.ylabel("Toplam varsayımsal maliyet"); plt.legend()
     save("19_esik_maliyet", "Eşik - maliyet ilişkisi (XGBoost, doğrulama)",
-         f"Ampirik en düşük maliyet {pct(best.threshold)} eşiğinde, teorik değer %16,67. İkisinin yakınlığı olasılıkların iyi kalibre olduğunu destekler.")
+         f"Ampirik en düşük maliyet {pct(best.threshold)} eşiğinde, teorik değer %25. Maliyet eğrisi bu aralıkta oldukça düzdür; bu yüzden kuramsal eşik kullanılmıştır.")
     imp = b["importance"].head(12)[::-1]
     plt.figure(figsize=(9, 5)); plt.barh([C.LABELS[i] for i in imp.index], imp.values, color=BLUE); plt.xlabel("Ortalama |SHAP| (log-odds)")
     save("20_onem", "Global özellik önemi", f"En etkili değişkenler: {', '.join(C.LABELS[i] for i in b['importance'].index[:5])}.")
@@ -178,46 +195,37 @@ def main():
     plt.figure()
     shap.summary_plot(phi.to_numpy(), X, feature_names=names, show=False, max_display=15)
     save("21_shap_summary", "SHAP özet grafiği (200 test kaydı)", "Her nokta bir başvurudur. Sağa düşen noktalar riski artırır; renk özelliğin değerini gösterir.")
-    i = int(np.argsort(m.predict_pd(sample))[int(.9 * len(sample))])
+    i = 0          # uygulamanın açılışta gösterdiği örnek başvuru
     ex = shap.Explanation(values=phi.iloc[i].to_numpy(), base_values=base[i], data=X.iloc[i].to_numpy(), feature_names=names)
     plt.figure(); shap.plots.waterfall(ex, max_display=10, show=False)
     plt.gcf().set_size_inches(10, 6)
     plt.savefig(C.FIG_DIR / "22_shap_waterfall.png", dpi=150, bbox_inches="tight"); plt.close("all")
-    notes.append(dict(file="22_shap_waterfall.png", title="SHAP waterfall (yüksek riskli örnek)",
+    notes.append(dict(file="22_shap_waterfall.png", title="SHAP waterfall (örnek başvuru)",
                       comment="Taban log-odds değerinden başlanır, her değişkenin katkısı eklenir; son değer sigmoid ile olasılığa çevrilir."))
     (C.REPORT_DIR / "grafik_yorumlari.json").write_text(json.dumps(notes, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    cmp_rows = [["Kayıt sayısı", "396.030", "32.581", "1.000"], ["Değişken sayısı", "27 (hedef dahil)", "12 (hedef dahil)", "20 + hedef (UCI)"],
-                ["Temerrüt / kötü oranı", "%19,61", "%21,82", "%30 (UCI)"], ["Eksik hücre oranı", pct(raw.isna().sum().sum()/raw.size), "%1,03", "Yok (UCI)"],
-                ["Gelir bilgisi", "Var (yıllık)", "Var (yıllık)", "Yok"], ["Kredi tutarı", "Var", "Var", "Var"], ["Vade", "36 / 60 ay", "Yok", "Var (ay)"],
-                ["Güvenilirlik", "Gerçek platform; üçüncü taraf alt küme", "Kaynağı belirsiz; simüle olduğu belirtilir", "Akademik klasik (1994)"],
-                ["What-If uygunluğu", "Yüksek", "Orta (vade yok)", "Düşük (gelir yok)"],
-                ["Sızıntı riski", "Yüksek (faiz, not, adres)", "Yüksek (faiz, not; kiracı eşiği)", "Düşük"],
-                ["Akademik kullanım", "Uygun, sınırlılık belirtilerek", "Dikkatli", "Uygun"],
-                ["Lisans / erişim", "Özgün platform indirmeye kapalı; lisans net değil", "Kaggle'da CC0 beyanı", "UCI, CC BY 4.0"]]
-    pd.DataFrame(cmp_rows, columns=["Kriter", "LendingClub alt kümesi", "Credit Risk Dataset", "German Credit"]).to_csv(
+    cmp_rows = [["Kayıt sayısı", "32.581", "396.030", "1.000"], ["Değişken sayısı", "12 (hedef dahil)", "27 (hedef dahil)", "20 + hedef (UCI)"],
+                ["Temerrüt / kötü oranı", "%21,82", "%19,61", "%30 (UCI)"], ["Yaş bilgisi", "Var", "Yok", "Var"],
+                ["Gelir bilgisi", "Var (yıllık)", "Var (yıllık)", "Yok"], ["Kredi tutarı", "Var", "Var", "Var"], ["Vade", "Yok", "36 / 60 ay", "Var (ay)"],
+                ["Güvenilirlik", "Kaynağı belgelenmemiş; yapay eşikler var", "Gerçek platform; üçüncü taraf alt küme", "Akademik klasik (1994)"],
+                ["What-If uygunluğu", "Tutar ve gelir için uygun; vade yok", "Tutar, gelir ve vade", "Düşük (gelir yok)"],
+                ["Sızıntı riski", "Faiz ve kredi notu (çıkarıldı)", "Faiz, not, adres", "Düşük"],
+                ["Denemedeki ROC-AUC (XGBoost, test)", dec3(b["meta"]["artifacts"]["test_hepsi"]["roc_auc"]) + " (yapay eşikler hariç " + dec3(b["meta"]["artifacts"]["test_haric"]["roc_auc"]) + ")", "0,701", "Denenmedi"],
+                ["Lisans / erişim", "Kaggle'da CC0 beyanı", "Özgün platform indirmeye kapalı; lisans net değil", "UCI, CC BY 4.0"]]
+    pd.DataFrame(cmp_rows, columns=["Kriter", "Credit Risk Dataset (seçilen)", "LendingClub alt kümesi", "German Credit"]).to_csv(
         C.REPORT_DIR / "veri_seti_karsilastirma.csv", index=False)
-    dd = [("loan_amnt", "Kredi tutarı", "Talep edilen anapara", "Girdi"), ("term", "Vade", "36 veya 60 ay", "Girdi"),
-          ("int_rate", "Faiz oranı", "Platformun belirlediği faiz", "Çıkarıldı"), ("installment", "Taksit", "Aylık ödeme", "Çıkarıldı"),
-          ("grade", "Risk notu", "A-G platform notu", "Çıkarıldı"), ("sub_grade", "Alt risk notu", "A1-G5", "Çıkarıldı"),
-          ("emp_title", "Meslek unvanı", "Serbest metin", "Çıkarıldı"), ("emp_length", "Çalışma süresi", "0-10+ yıl", "Girdi"),
-          ("home_ownership", "Konut durumu", "Kira / konut kredisi / sahip", "Girdi"), ("annual_inc", "Yıllık gelir", "Beyan edilen gelir", "Girdi"),
-          ("verification_status", "Gelir doğrulama", "Doğrulandı mı", "Çıkarıldı (etkisi ölçüldü)"), ("issue_d", "Kredi açılış ayı", "Fonlama tarihi", "Yalnızca zaman testi"),
-          ("loan_status", "Kredi durumu", "Fully Paid / Charged Off", "Hedef"), ("purpose", "Kredi amacı", "Başvuru kategorisi", "Girdi"),
-          ("title", "Kredi başlığı", "Serbest metin", "Çıkarıldı"), ("dti", "Borç/gelir oranı", "Aylık borç ödemesi / gelir (%)", "Girdi"),
-          ("earliest_cr_line", "İlk kredi tarihi", "En eski kredi hattı", "Kredi geçmişi (yıl) olarak"), ("open_acc", "Açık hesap", "Açık kredi hattı sayısı", "Girdi"),
-          ("pub_rec", "Olumsuz kayıt", "Kamu kaydı sayısı", "Girdi"), ("revol_bal", "Döner bakiye", "Kart vb. bakiye", "Girdi"),
-          ("revol_util", "Kullanım oranı", "Limit kullanım %", "Girdi"), ("total_acc", "Toplam hesap", "Tüm kredi hatları", "Girdi"),
-          ("initial_list_status", "Listeleme durumu", "Platform kararı (W/F)", "Çıkarıldı"), ("application_type", "Başvuru türü", "Bireysel / ortak", "Girdi"),
-          ("mort_acc", "Konut kredisi hesabı", "Mortgage sayısı", "Girdi"), ("pub_rec_bankruptcies", "İflas kaydı", "İflas sayısı", "Girdi"),
-          ("address", "Adres", "Adres metni", "Çıkarıldı")]
-    pd.DataFrame([dict(sutun=a, turkce=b_, anlam=c, veri_tipi=str(raw[a].dtype).replace("str", "metin").replace("float64", "ondalık sayı"),
-                       eksik_yuzde=round(raw[a].isna().mean()*100, 3), kullanim=d, gerekce=C.EXCLUDED.get(a, "Başvuru anında bilinebilir."))
+    dd = [("person_age", "Yaş", "Başvuranın yaşı", "Girdi"), ("person_income", "Yıllık gelir", "Beyan edilen yıllık gelir", "Girdi"),
+          ("person_home_ownership", "Konut durumu", "Kiracı / konut kredili / ev sahibi / diğer", "Girdi"),
+          ("person_emp_length", "Çalışma süresi", "Yıl", "Girdi"), ("loan_intent", "Kredi amacı", "6 kategori", "Girdi"),
+          ("loan_grade", "Kredi notu", "A-G, kredi verenin notu", "Çıkarıldı"), ("loan_amnt", "Kredi tutarı", "Talep edilen tutar", "Girdi"),
+          ("loan_int_rate", "Faiz oranı", "Uygulanan faiz (%)", "Çıkarıldı"), ("loan_status", "Kredi durumu", "0: ödedi, 1: temerrüt", "Hedef"),
+          ("loan_percent_income", "Kredi/gelir oranı", "Tutar / gelir (yuvarlanmış)", "Çıkarıldı (yeniden hesaplandı)"),
+          ("cb_person_default_on_file", "Geçmişte ödememe", "Y / N", "Girdi"), ("cb_person_cred_hist_length", "Kredi geçmişi", "Yıl", "Girdi")]
+    why = {"loan_grade": C.EXCLUDED["grade"], "loan_int_rate": C.EXCLUDED["int_rate"], "loan_percent_income": C.EXCLUDED["loan_percent_income"]}
+    pd.DataFrame([dict(sutun=a, turkce=b_, anlam=c, veri_tipi="metin" if raw[a].dtype.kind not in "if" else ("tam sayı" if raw[a].dtype.kind == "i" else "ondalık sayı"),
+                       eksik_yuzde=round(raw[a].isna().mean()*100, 3), kullanim=d, gerekce=why.get(a, "Başvuru anında bilinebilir."))
                   for a, b_, c, d in dd]).to_csv(C.REPORT_DIR / "veri_sozlugu.csv", index=False)
-    addr = raw.address.str[-5:]
-    zl = raw.assign(z=addr, y=(raw.loan_status == "Charged Off")).groupby("z").y.agg(["size", "mean"])
-    zl.to_csv(C.REPORT_DIR / "posta_kodu_sizintisi.csv")
-    print(zl); print("tekrar", raw.duplicated().sum(), "grafik", len(notes))
+    print("tekrar", raw.duplicated().sum(), "grafik", len(notes))
 
 
 if __name__ == "__main__":

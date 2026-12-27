@@ -2,82 +2,82 @@
  {
   "file": "01_temerrut_dagilimi.png",
   "title": "Temerrüt dağılımı",
-  "comment": "Veri dengesizdir: kredilerin %19,6 kadarı temerrüde düşmüştür. 'Herkes öder' diyen boş bir model %80,4 doğruluk alır; bu yüzden accuracy tek başına kullanılmamalıdır."
+  "comment": "Veri dengesizdir: kredilerin %21,9 kadarı temerrüde düşmüştür. 'Herkes öder' diyen boş bir model %78,1 doğruluk alır; bu yüzden accuracy tek başına kullanılmamalıdır."
  },
  {
   "file": "02_gelir_dagilimi.png",
   "title": "Gelir dağılımı",
-  "comment": "Gelir sağa çarpıktır: medyan 64,000 USD, ortalama 74,203 USD, en yüksek 8,706,582 USD. Uç değerlerin etkisi eğitimden öğrenilen kırpma ile sınırlanır."
+  "comment": "Gelir sağa çarpıktır: medyan 55.000 $, ortalama 65.894 $, en yüksek 2.039.784 $. Uç değerlerin etkisi eğitimden öğrenilen kırpma ile sınırlanır."
  },
  {
   "file": "03_kredi_tutari.png",
   "title": "Kredi tutarı dağılımı",
-  "comment": "Tutarlar 500-40,000 USD arasındadır, medyan 12,000 USD. Yuvarlak tutarlarda yığılma vardır. Sistem bu aralığın dışında öneri üretmez."
+  "comment": "Tutarlar 500-35.000 $ arasındadır, medyan 8.000 $. Yuvarlak tutarlarda yığılma vardır. Sistem bu aralığın dışında öneri üretmez."
  },
  {
-  "file": "04_vade.png",
-  "title": "Vade dağılımı",
-  "comment": "Kredilerin %76,3 kadarı 36 ay, %23,7 kadarı 60 ay vadelidir. Veri yalnızca bu iki vadeyi desteklediği için simülasyon da bunlarla sınırlıdır."
+  "file": "04_gecmis_odememe.png",
+  "title": "Geçmişte ödememe ve temerrüt ilişkisi",
+  "comment": "Kaydı olanlarda temerrüt %37,4, olmayanlarda %18,5. Başvuru anında bilinen en güçlü geçmiş bilgisidir."
  },
  {
   "file": "05_gelir_temerrut.png",
   "title": "Gelir ve temerrüt ilişkisi",
-  "comment": "En yüksek temerrüt 2,500-42,000 diliminde (%24,4), en düşük 97,500-8,706,582 diliminde (%14,9). Gelir arttıkça risk azalma eğilimindedir."
+  "comment": "En yüksek temerrüt 4.200-35.000 diliminde (%43,8), en düşük 86.000-2.039.784 diliminde (%9,2). Gelir arttıkça risk azalma eğilimindedir."
  },
  {
   "file": "06_tutar_temerrut.png",
   "title": "Kredi tutarı ve temerrüt ilişkisi",
-  "comment": "Temerrüt oranı 500-6,650 diliminde %16,2, 20,550-40,000 diliminde %22,7. Büyük tutarlar daha riskli görünür; bu tek değişkenli ilişki nedensellik kanıtı değildir."
+  "comment": "Temerrüt oranı 4.500-7.000 diliminde %17,1, 14.500-35.000 diliminde %30,8. Büyük tutarlar daha riskli görünür; bu tek değişkenli ilişki nedensellik kanıtı değildir."
  },
  {
   "file": "07_kredi_gelir.png",
   "title": "Kredi/gelir oranı ve temerrüt ilişkisi",
-  "comment": "Kredi/gelir oranı yükseldikçe temerrüt belirgin artar (-0.00-0.11: %13,2; 0.31-7.35: %29,4). What-if analizinin temel mekanizmasıdır."
+  "comment": "Kredi/gelir oranı yükseldikçe temerrüt belirgin artar (0,00-0,08: %10,5; 0,25-0,83: %52,4). What-if analizinin temel mekanizmasıdır."
  },
  {
-  "file": "08_vade_temerrut.png",
-  "title": "Vade ve temerrüt ilişkisi",
-  "comment": "60 ay vadede temerrüt %31,8, 36 ay vadede %15,8. 60 ayı seçen borçlular farklı bir profil olabilir; bu fark vadenin tek başına neden olduğu anlamına gelmez."
+  "file": "08_yapay_esik.png",
+  "title": "Kiracılarda yapay kredi/gelir eşiği",
+  "comment": "Kredi/gelir oranı %31 ve üstü olan 2.247 kiracının tamamı temerrüttür; bu sınırın altında oran %20,7. Gerçek davranış böyle keskin bir basamak oluşturmaz; bu, verinin üretiminden veya işlenmesinden gelen yapay bir kurala işaret eder."
  },
  {
   "file": "09_calisma_suresi.png",
   "title": "Çalışma süresi ve temerrüt ilişkisi",
-  "comment": "En yüksek oran 'Boş' grubunda (%27,5), en düşük '10+' grubunda (%18,4). Yıllar arasındaki fark küçüktür; bilginin boş olması ayrıca risk işaretidir."
+  "comment": "En yüksek oran 'Boş' grubunda (%34,9), en düşük '10+' grubunda (%16,3). Çalışma süresi arttıkça risk azalma eğilimindedir; bilginin boş olması da risk işaretidir."
  },
  {
   "file": "10_konut.png",
   "title": "Konut sahipliği ve temerrüt ilişkisi",
-  "comment": "Kiracılarda temerrüt %22,7, ev sahiplerinde %20,8, konut kredililerde %16,9. 'Diğer' grubu çok küçük olduğundan yorumlanmamalıdır."
+  "comment": "Kiracılarda temerrüt %31,7, ev sahiplerinde %7,7, konut kredililerde %12,5. 'Diğer' grubu çok küçük olduğundan yorumlanmamalıdır."
  },
  {
   "file": "11_kredi_amaci.png",
   "title": "Kredi kullanım amacı analizi",
-  "comment": "En riskli amaç 'Küçük işletme' (%29,0), en az riskli 'Düğün' (%11,5)."
+  "comment": "En riskli amaç 'Borç birleştirme' (%28,4), en az riskli 'Girişim' (%15,2)."
  },
  {
   "file": "12_korelasyon.png",
   "title": "Korelasyon ısı haritası (Spearman)",
-  "comment": "En güçlü ilişkiler: Olumsuz kamu kaydı - İflas kaydı (0.86); Açık kredi hesabı - Toplam kredi hesabı (0.67); Kredi tutarı - Yıllık gelir (0.49). Temerrütle tekil korelasyonlar zayıftır; tahmin birçok zayıf sinyalin birleşimine dayanır."
+  "comment": "En güçlü ilişkiler: Yaş - Kredi geçmişi (yıl) (0,81); Kredi tutarı - Kredi/gelir oranı (0,66); Kredi tutarı - Yıllık gelir (0,41). Temerrütle en güçlü ilişki kredi/gelir oranındadır (0,32)."
  },
  {
   "file": "13_eksik_veri.png",
   "title": "Eksik veri grafiği",
-  "comment": "En çok eksik alan mort_acc (%9,5), ardından emp_title ve emp_length. Sayısal eksikler yalnızca eğitim verisinden öğrenilen medyanla doldurulur."
+  "comment": "Yalnızca iki sütunda eksik vardır: faiz oranı (%9,6, zaten modele girmez) ve çalışma süresi (%2,7). Çalışma süresi eksikleri yalnızca eğitim verisinden öğrenilen medyanla doldurulur."
  },
  {
   "file": "14_aykiri_degerler.png",
   "title": "Aykırı değer grafikleri",
-  "comment": "Ham veride DTI 9999'a, kredi kullanım oranı %892'ye ulaşır. DTI>100 (8 kayıt) ve kullanım>%150 (4 kayıt) mantıksız kabul edilip eksik sayılmıştır. Grafikler bu temizlikten sonraki durumu gösterir."
+  "comment": "Ham veride 100 yaş ve üstü 5 kayıt ve yaşla çelişen çalışma süreleri (ör. 22 yaşında 123 yıl) vardı; bu hatalı kayıtlar silinmiştir. Grafikler temizlikten sonraki durumu gösterir. Kalan uç değerler eğitimden öğrenilen %99,5 sınırında kırpılır."
  },
  {
   "file": "15_roc.png",
   "title": "ROC eğrisi (test)",
-  "comment": "Eğri köşeye yaklaştıkça ayırma gücü artar. XGBoost ve LightGBM, lojistik regresyonun biraz üzerindedir."
+  "comment": "Eğri köşeye yaklaştıkça ayırma gücü artar. XGBoost ve LightGBM, lojistik regresyonun belirgin üzerindedir. Skorun bir kısmı yapay eşiklerden gelir."
  },
  {
   "file": "16_pr.png",
   "title": "Precision-Recall eğrisi (test)",
-  "comment": "Taban çizgisi temerrüt oranıdır (%19,6). Dengesiz sınıflarda PR eğrisi ROC'tan daha bilgilendiricidir."
+  "comment": "Taban çizgisi temerrüt oranıdır (%21,9). Dengesiz sınıflarda PR eğrisi ROC'tan daha bilgilendiricidir."
  },
  {
   "file": "17_kalibrasyon.png",
@@ -86,18 +86,18 @@
  },
  {
   "file": "18_karisiklik.png",
-  "title": "Karışıklık matrisleri (test, eşik %16,67)",
-  "comment": "Sol alt hücre (kaçırılan temerrüt) 5 kat maliyetlidir; düşük eşik bu hücreyi küçültürken yanlış alarmı artırır."
+  "title": "Karışıklık matrisleri (test, eşik %25)",
+  "comment": "Sol alt hücre (kaçırılan temerrüt) 3 kat maliyetlidir; düşük eşik bu hücreyi küçültürken yanlış alarmı artırır."
  },
  {
   "file": "19_esik_maliyet.png",
   "title": "Eşik - maliyet ilişkisi (XGBoost, doğrulama)",
-  "comment": "Ampirik en düşük maliyet %16,0 eşiğinde, teorik değer %16,67. İkisinin yakınlığı olasılıkların iyi kalibre olduğunu destekler."
+  "comment": "Ampirik en düşük maliyet %31,0 eşiğinde, teorik değer %25. Maliyet eğrisi bu aralıkta oldukça düzdür; bu yüzden kuramsal eşik kullanılmıştır."
  },
  {
   "file": "20_onem.png",
   "title": "Global özellik önemi",
-  "comment": "En etkili değişkenler: Vade (ay), Kredi kullanım oranı (%), Döner kredi bakiyesi, Borç/gelir oranı (%), Yıllık gelir."
+  "comment": "En etkili değişkenler: Kredi/gelir oranı, Konut durumu, Yıllık gelir, Kredi amacı, Geçmişte ödememe."
  },
  {
   "file": "21_shap_summary.png",
@@ -106,7 +106,7 @@
  },
  {
   "file": "22_shap_waterfall.png",
-  "title": "SHAP waterfall (yüksek riskli örnek)",
+  "title": "SHAP waterfall (örnek başvuru)",
   "comment": "Taban log-odds değerinden başlanır, her değişkenin katkısı eklenir; son değer sigmoid ile olasılığa çevrilir."
  }
 ]

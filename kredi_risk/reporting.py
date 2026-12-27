@@ -13,8 +13,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from . import config as C, engine
 
-NOTE = ("Akademik prototiptir. Otomatik onay/ret vermez. Model, ABD'deki LendingClub platformunda onaylanmış "
-        "kredilerle eğitilmiştir; Türkiye'deki başvurulara doğrudan genellenemez.")
+NOTE = ("Akademik prototiptir. Otomatik onay/ret vermez. Model, kaynağı ayrıntılı belgelenmemiş "
+        "herkese açık bir veri setiyle (Credit Risk Dataset) eğitilmiştir ve veride yapay kalıplar vardır; gerçek başvurulara genellenemez.")
 
 
 def _fonts():

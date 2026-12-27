@@ -1,48 +1,45 @@
 """Veri okuma, doğrulama, temizleme ve eğitim/doğrulama/test ayrımı."""
 import hashlib
-import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from . import config as C
 
 
 def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+    """Satır sonu biçiminden (CRLF/LF) bağımsız dosya özeti."""
+    text = path.read_bytes().replace(b"\r\n", b"\n").rstrip() + b"\n"
+    return hashlib.sha256(text).hexdigest()
 
 
 def load_raw(path=C.RAW_FILE):
     if not path.exists():
-        raise FileNotFoundError(f"Veri seti yok: {path}. README'deki indirme adımını uygulayın.")
+        raise FileNotFoundError(f"Veri seti yok: {path}. README'deki veri dosyası adımını uygulayın.")
     return pd.read_csv(path)
 
 
-def emp_to_years(s):
-    m = {"< 1 year": 0, "1 year": 1, "10+ years": 10, **{f"{i} years": i for i in range(2, 10)}}
-    return s.map(m).astype(float)
+def clean_steps(raw):
+    """Temizlik adımları ve her adımdan sonra kalan satır sayısı. Kurallar sabittir, veriden istatistik ÖĞRENMEZ."""
+    out = raw.rename(columns=C.RENAME)
+    steps = [("Ham veri", len(out))]
+    out = out.drop_duplicates()
+    steps.append(("Tekrarlanan satırlar silindi", len(out)))
+    out = out[out["age"] < 100]
+    steps.append(("100 yaş ve üstü (hatalı) silindi", len(out)))
+    out = out[out["emp_length"].isna() | (out["emp_length"] <= out["age"] - 14)]
+    steps.append(("Yaşla çelişen çalışma süresi silindi", len(out)))
+    return out.reset_index(drop=True), steps
 
 
-def clean(df):
-    """Satır bazlı, veriden istatistik ÖĞRENMEYEN dönüşümler (sızıntı yaratmaz)."""
-    out = df.copy()
-    out = out[out["loan_status"].isin(["Fully Paid", "Charged Off"])]
-    out["default"] = (out["loan_status"] == "Charged Off").astype(int)
-    out["term"] = out["term"].str.extract(r"(\d+)").astype(int)
-    out["emp_length"] = emp_to_years(out["emp_length"])
-    issue = pd.to_datetime(out["issue_d"], format="%b-%Y")
-    first = pd.to_datetime(out["earliest_cr_line"], format="%b-%Y")
-    out["issue_year"] = issue.dt.year
-    out["credit_history_years"] = (issue - first).dt.days / 365.25
-    out["home_ownership"] = out["home_ownership"].replace({"NONE": "OTHER", "ANY": "OTHER"})
-    # Mantıksız değerler eksik sayılır; dolgu değeri daha sonra yalnızca eğitimden öğrenilir
-    out.loc[(out["dti"] < 0) | (out["dti"] > 100), "dti"] = np.nan
-    out.loc[out["revol_util"] > 150, "revol_util"] = np.nan
-    out.loc[out["annual_inc"] <= 0, "annual_inc"] = np.nan
-    out = out[out["annual_inc"].notna()]
-    return out.reset_index(drop=True)
+def clean(raw):
+    return clean_steps(raw)[0]
+
+
+def artifact_masks(df):
+    """Yapay eşik bölgeleri (config.ARTIFACTS). Tablo veya tek başvuru (dict) kabul eder."""
+    rent = df["home_ownership"] == "RENT"
+    return {"kiraci_oran": rent & (df["loan_amnt"] / df["annual_inc"] >= 0.31),
+            "kiraci_tadilat": rent & (df["purpose"] == "HOMEIMPROVEMENT") & (df["annual_inc"] < 48000),
+            "dusuk_gelir": df["annual_inc"] < 20000}
 
 
 def split(df, seed=C.SEED):

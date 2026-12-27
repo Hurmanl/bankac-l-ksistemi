@@ -3,13 +3,11 @@ Sistem ONAY/RET vermez; yalnızca olasılık, açıklama ve seçenek üretir."""
 import numpy as np
 import pandas as pd
 from . import config as C
+from .data import artifact_masks
 
-REQUIRED = ["loan_amnt", "term", "annual_inc", "dti", "credit_history_years", "open_acc",
-            "total_acc", "revol_bal", "pub_rec"]
-OPTIONAL = ["emp_length", "revol_util", "mort_acc", "pub_rec_bankruptcies"]
-RANGES = {"dti": (0, 100), "emp_length": (0, 10), "credit_history_years": (0, 70), "open_acc": (0, 100),
-          "total_acc": (0, 200), "revol_bal": (0, 5_000_000), "revol_util": (0, 150), "pub_rec": (0, 100),
-          "mort_acc": (0, 50), "pub_rec_bankruptcies": (0, 20)}
+REQUIRED = ["loan_amnt", "annual_inc", "age", "credit_history_years"]
+OPTIONAL = ["emp_length"]
+RANGES = {"age": (20, 99), "emp_length": (0, 60), "credit_history_years": (0, 60)}
 
 
 def _missing(v):
@@ -29,21 +27,23 @@ def validate(app, support):
         if app.get(f) not in values:
             errors.append(f"{C.LABELS[f]} geçersiz veya boş.")
     for f, v in app.items():
-        if f in ("loan_amnt", "term", "annual_inc") + tuple(RANGES) and not _missing(v) and not np.isfinite(v):
+        if f in ("loan_amnt", "annual_inc") + tuple(RANGES) and not _missing(v) and not np.isfinite(v):
             errors.append(f"{C.LABELS[f]} sonlu bir sayı olmalıdır.")
     if errors:
         return errors, warnings
-    if app["term"] not in (36, 60):
-        errors.append("Vade yalnızca 36 veya 60 ay olabilir.")
+    if app.get("term") not in C.TERMS:
+        errors.append("Vade " + ", ".join(map(str, C.TERMS)) + " aydan biri olmalıdır.")
     if not support["loan_min"] <= app["loan_amnt"] <= support["loan_max"]:
-        errors.append(f"Kredi tutarı {support['loan_min']:,.0f} - {support['loan_max']:,.0f} USD aralığında olmalıdır.")
+        errors.append(f"Kredi tutarı {support['loan_min']:,.0f} - {support['loan_max']:,.0f} $ aralığında olmalıdır.".replace(",", "."))
     if app["annual_inc"] <= 0:
         errors.append("Yıllık gelir sıfırdan büyük olmalıdır.")
     for f, (lo, hi) in RANGES.items():
         if not _missing(app.get(f)) and not lo <= app[f] <= hi:
             errors.append(f"{C.LABELS[f]} {lo} ile {hi} arasında olmalıdır.")
-    if not errors and app["open_acc"] > app["total_acc"]:
-        errors.append("Açık kredi hesabı sayısı toplam hesap sayısından büyük olamaz.")
+    if not errors and not _missing(app.get("emp_length")) and app["emp_length"] > app["age"] - 14:
+        errors.append("Çalışma süresi yaşla uyuşmuyor (en fazla yaş - 14 olabilir).")
+    if not errors and app["credit_history_years"] > app["age"]:
+        errors.append("Kredi geçmişi yaştan uzun olamaz.")
     if not errors:
         warnings += support_warnings(app, support)
     return errors, warnings
@@ -55,6 +55,10 @@ def support_warnings(app, s):
         w.append("Gelir, eğitim verisinin güvenilir aralığı dışında; tahmin ihtiyatla yorumlanmalıdır.")
     if app["loan_amnt"] / app["annual_inc"] > s["lti_max"]:
         w.append("Kredi/gelir oranı eğitim verisinde neredeyse hiç görülmemiş düzeyde; tahmin güvenilir değildir.")
+    hit = [C.ARTIFACTS[k] for k, v in artifact_masks(app).items() if v]
+    if hit:
+        w.append(f"Yapay veri kalıbı: {'; '.join(hit)}. Veri setinde bu gruptaki kayıtların neredeyse tamamı temerrütte görünüyor. "
+                 "Buradaki yüksek risk tahmini abartılı olabilir.")
     return w
 
 
@@ -64,19 +68,20 @@ def supported(df, s):
             & (df["loan_amnt"] / df["annual_inc"] <= s["lti_max"]))
 
 
-def scenario(app, loan_amnt=None, term=None, annual_inc=None):
-    """Yeni senaryo üretir ve bağımlı değişkenleri tutarlı günceller.
-    DTI mevcut borçlardan hesaplanır: borç sabit kalır, gelir değişince oran ters orantılı değişir."""
+def scenario(app, loan_amnt=None, annual_inc=None, term=None, home_ownership=None):
+    """Yeni senaryo üretir. Kredi/gelir oranı her tahminde tutar ve gelirden yeniden hesaplanır.
+    Vade modele girmez; yalnızca taksit hesabını etkiler."""
     new = dict(app)
     if loan_amnt is not None:
         new["loan_amnt"] = float(loan_amnt)
     if term is not None:
         new["term"] = int(term)
+    if home_ownership is not None:
+        new["home_ownership"] = home_ownership
     if annual_inc is not None:
         if annual_inc <= 0:
             raise ValueError("Yıllık gelir sıfırdan büyük olmalıdır.")
         new["annual_inc"] = float(annual_inc)
-        new["dti"] = min(100.0, app["dti"] * app["annual_inc"] / annual_inc)
     return new
 
 
@@ -91,6 +96,12 @@ def installment(amount, months, yearly_rate):
     return amount / months if r == 0 else amount * r / (1 - (1 + r) ** -months)
 
 
+def payment_plan(amount, months, yearly_rate):
+    """Taksit, toplam geri ödeme ve toplam faiz. Vergi, sigorta ve dosya masrafı dahil değildir."""
+    monthly = installment(amount, months, yearly_rate)
+    return dict(monthly=monthly, total=monthly * months, interest=monthly * months - amount)
+
+
 def what_would_help(model, app, typical, min_gain=5.0):
     """Her bilgiyi tek tek daha olağan bir değerle değiştirir; puanı en az min_gain artıranları döndürür.
     typical: gerçek kayıtlardan alınan tipik değerler. Modelin davranışıdır, tavsiye veya nedensellik değildir."""
@@ -98,14 +109,11 @@ def what_would_help(model, app, typical, min_gain=5.0):
     amount = typical["loan_to_income"] * app["annual_inc"]
     if app["loan_amnt"] > amount:
         tries.append(("Tutar tipik tutar/gelir oranına inseydi", {"loan_amnt": float(round(amount, -2))}))
-    if app["term"] != 36:
-        tries.append(("Vade 36 ay olsaydı", {"term": 36}))
-    for key, text in (("home_ownership", "Konut durumu en yaygın durum olsaydı"), ("purpose", "Kredi amacı en yaygın amaç olsaydı")):
-        if app[key] != typical[key]:
-            tries.append((text, {key: typical[key]}))
-    if app.get("pub_rec", 0) or app.get("pub_rec_bankruptcies", 0):
-        tries.append(("Olumsuz kamu kaydı olmasaydı", {"pub_rec": 0, "pub_rec_bankruptcies": 0}))
-    if app.get("emp_length") is not None and app["emp_length"] == app["emp_length"] and app["emp_length"] < typical["emp_length"]:
+    if app["home_ownership"] not in ("OWN", "MORTGAGE"):
+        tries.append(("Ev sahibi olsaydı", {"home_ownership": "OWN"}))
+    if app["prior_default"] == "Y":
+        tries.append(("Geçmişte ödememe olmasaydı", {"prior_default": "N"}))
+    if not _missing(app.get("emp_length")) and app["emp_length"] < typical["emp_length"]:
         tries.append(("Çalışma süresi tipik süre kadar olsaydı", {"emp_length": typical["emp_length"]}))
     if not tries:
         return []
@@ -116,11 +124,7 @@ def what_would_help(model, app, typical, min_gain=5.0):
 
 
 def ratios(app):
-    inc = app["annual_inc"]
-    return {"Kredi/gelir oranı": app["loan_amnt"] / inc,
-            "Yıllık anapara yükü / gelir": app["loan_amnt"] * 12 / app["term"] / inc,
-            "Borç/gelir oranı": app["dti"] / 100,
-            "Döner bakiye / gelir": app["revol_bal"] / inc}
+    return {"Kredi/gelir oranı": app["loan_amnt"] / app["annual_inc"]}
 
 
 def predict_many(model, apps):
@@ -148,10 +152,7 @@ def explain(model, app):
     row = phi.iloc[0]
     out = pd.DataFrame({"feature": row.index, "katki": row.values})
     out["ad"] = out.feature.map(C.LABELS)
-    values = dict(app, **{k: v for k, v in zip(
-        ["loan_to_income", "annual_burden", "revol_to_income"],
-        [ratios(app)["Kredi/gelir oranı"], ratios(app)["Yıllık anapara yükü / gelir"], ratios(app)["Döner bakiye / gelir"]])})
-    values["open_acc_ratio"] = app["open_acc"] / max(app["total_acc"], 1)
+    values = dict(app, loan_to_income=app["loan_amnt"] / app["annual_inc"])
 
     def fmt(f):
         v = values.get(f)
@@ -161,12 +162,10 @@ def explain(model, app):
             return "boş"
         # Türkçe biçim: 4.948 $, %44,0, 14,8
         tr = lambda text: text.replace(",", "_").replace(".", ",").replace("_", ".")
-        if f in ("loan_to_income", "annual_burden", "revol_to_income", "open_acc_ratio"):
+        if f == "loan_to_income":
             return tr(f"%{v*100:.1f}")
-        if f in ("loan_amnt", "annual_inc", "revol_bal"):
+        if f in ("loan_amnt", "annual_inc"):
             return tr(f"{v:,.0f} $")
-        if f in ("dti", "revol_util"):
-            return tr(f"%{v:.1f}")
         return tr(f"{v:g}" if float(v).is_integer() else f"{v:.1f}")
     out["deger"] = out.feature.map(fmt)
     order = out.katki.abs().sort_values(ascending=False).index
@@ -175,49 +174,40 @@ def explain(model, app):
 
 def sentences(expl, n=5):
     return [f"{r.ad} ({r.deger}), model tahmininde riski {'artıran' if r.katki > 0 else 'azaltan'} yönde etkili "
-            f"(log-odds {r.katki:+.2f})." for r in expl.head(n).itertuples()]
+            f"(log-odds {r.katki:+.2f}).".replace(f"{r.katki:+.2f}", f"{r.katki:+.2f}".replace(".", ",")) for r in expl.head(n).itertuples()]
 
 
-def optimize(model, app, support, threshold, amount_min=None, amount_max=None, step=500, terms=(36, 60)):
-    """Tüm tutar x vade kombinasyonlarını dener (monotonluk varsaymaz)."""
+def optimize(model, app, support, threshold, amount_min=None, amount_max=None, step=500):
+    """Tüm tutarları tek tek dener (monotonluk varsaymaz) ve eşiği aşmayan en yükseğini bulur."""
     amount_min = support["loan_min"] if amount_min is None else amount_min
     amount_max = support["loan_max"] if amount_max is None else amount_max
-    if step <= 0 or amount_min <= 0 or amount_min > amount_max or not terms:
-        raise ValueError("Arama parametreleri geçersiz: tutar aralığı, adım ve vade seçimini kontrol edin.")
+    if step <= 0 or amount_min <= 0 or amount_min > amount_max:
+        raise ValueError("Arama parametreleri geçersiz: tutar aralığını ve adımı kontrol edin.")
     amounts = np.arange(amount_min, amount_max + 1e-9, step)
     if amounts[-1] < amount_max:
         amounts = np.append(amounts, amount_max)
-    apps = [scenario(app, loan_amnt=a, term=t) for t in terms for a in amounts]
-    grid = pd.DataFrame(apps)
+    grid = pd.DataFrame([scenario(app, loan_amnt=a) for a in amounts])
     grid["pd"] = model.predict_pd(grid)
     grid["destekli"] = supported(grid, support)
     grid["uygun"] = grid.destekli & (grid.pd <= threshold)
     ok = grid[grid.uygun]
-    best = None
-    by_term = {}
-    for t in terms:
-        sub = ok[ok.term == t]
-        by_term[t] = None if sub.empty else sub.loc[sub.loan_amnt.idxmax(), ["loan_amnt", "pd"]].to_dict()
-    if not ok.empty:
-        top = ok[ok.loan_amnt == ok.loan_amnt.max()]
-        best = top.loc[top.pd.idxmin(), ["loan_amnt", "term", "pd"]].to_dict()
-    current = predict_one(model, app)
-    return dict(best=best, by_term=by_term, grid=grid[["loan_amnt", "term", "pd", "destekli", "uygun"]],
-                tried=len(grid), current_pd=current, requested=app["loan_amnt"], threshold=threshold,
+    best = None if ok.empty else ok.loc[ok.loan_amnt.idxmax(), ["loan_amnt", "pd"]].to_dict()
+    return dict(best=best, grid=grid[["loan_amnt", "pd", "destekli", "uygun"]], tried=len(grid),
+                current_pd=predict_one(model, app), requested=app["loan_amnt"], threshold=threshold,
                 assumptions=[
                     f"Risk eşiği %{threshold*100:.2f}".replace(".", ",") + "; olasılık kalibre edilmiş modelden gelir.",
-                    "Gelir, mevcut borçlar ve kredi geçmişi değişmeden kalır.",
-                    "Faiz oranı modele dahil değildir; fiyatlamanın riske etkisi hesaplanmaz.",
+                    "Gelir, konut durumu ve kredi geçmişi değişmeden kalır.",
+                    "Vade ve faiz veri setinden gelmez; riski etkilemez, yalnızca taksit hesabında kullanılır.",
                     "Yalnızca eğitim verisinin desteklediği tutar, gelir ve kredi/gelir aralıkları değerlendirilir.",
-                    f"Tutar {step:,.0f} USD adımlarla arandı; ara değerler denenmedi.",
+                    f"Tutar {step:,.0f} $ adımlarla arandı; ara değerler denenmedi.".replace(",", "."),
                     "Öneri karar desteğidir; nihai karar banka çalışanınındır."])
 
 
 def heatmap(model, app, support, x, y, nx=30, ny=30):
-    """İki değişkenli risk ızgarası. x, y: 'loan_amnt' | 'annual_inc' | 'term'."""
+    """İki değişkenli risk ızgarası. x, y: 'loan_amnt' | 'annual_inc' | 'home_ownership'."""
     def axis(name, n):
-        if name == "term":
-            return np.array([36, 60])
+        if name == "home_ownership":
+            return np.array(["OWN", "MORTGAGE", "RENT"])      # 'Diğer' grubu çok küçük (107 kayıt)
         if name == "loan_amnt":
             return np.linspace(1000, support["loan_max"], n).round(-2)
         lo = max(support["inc_min"], app["annual_inc"] * 0.5)
@@ -226,8 +216,7 @@ def heatmap(model, app, support, x, y, nx=30, ny=30):
             lo, hi = support["inc_min"], support["inc_max"]
         return np.linspace(lo, hi, n).round(-2)
     xs, ys = axis(x, nx), axis(y, ny)
-    apps = [scenario(app, **{x: a, y: b}) for b in ys for a in xs]
-    grid = pd.DataFrame(apps)
+    grid = pd.DataFrame([scenario(app, **{x: a, y: b}) for b in ys for a in xs])
     z = model.predict_pd(grid)
     z = np.where(supported(grid, support), z, np.nan).reshape(len(ys), len(xs))
     return xs, ys, z

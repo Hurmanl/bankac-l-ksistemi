@@ -12,7 +12,7 @@ HEAD = ('digraph G{graph[dpi=160,pad=0.3,nodesep=0.35,ranksep=0.4,fontname="Deja
 Q = 'shape=diamond,style=filled,fillcolor="#FEF3C7",color="#F59E0B"'
 G = {
  "1_is_akisi": f'''rankdir=TB; a[label="Banka çalışanı başvuruyu girer"]; b[label="Geçerli mi?",{Q}]; c[label="Hata mesajı, düzeltme"];
-   d[label="Kredi/gelir ve bağlı değişkenler"]; e[label="Model temerrüt olasılığını tahmin eder"]; f[label="Risk eşiğiyle karşılaştırma"];
+   d[label="Kredi/gelir oranını hesapla"]; e[label="Model temerrüt olasılığını tahmin eder"]; f[label="Risk eşiğiyle karşılaştırma"];
    g[label="Risk ve nedenleri (SHAP)"]; h[label="Alternatif koşul gerekli mi?",{Q}]; i[label="What-If: aynı model, yeni girdi"];
    j[label="Eşiğe uygun en yüksek tutar"]; k[label="Öneriler ve varsayımlar"]; l[label="Nihai karar: banka çalışanı",fillcolor="#D1FAE5",color="#10B981"];
    a->b; b->c[label="Hayır"]; c->a; b->d[label="Evet"]; d->e->f->g->h; h->i[label="Evet"]; i->j->k->l; h->k[label="Hayır"];''',
@@ -24,18 +24,18 @@ G = {
  "3_mimari": '''rankdir=TB; subgraph cluster_ui{label="Sunum katmanı (Streamlit)"; color="#94A3B8"; p1[label="Özet / Başvuru Analizi"]; p2[label="Senaryolar"]; p3[label="Model ve Rapor"];}
    subgraph cluster_app{label="Uygulama katmanı (kredi_risk)"; color="#94A3B8"; e[label="engine: doğrulama, senaryo, optimizasyon"]; mc[label="montecarlo"]; r[label="reporting"]; st[label="storage"];}
    subgraph cluster_m{label="Model katmanı"; color="#94A3B8"; fb[label="FeatureBuilder"]; rm[label="RiskModel: XGBoost + kalibrasyon + SHAP"];}
-   db[label="SQLite",shape=cylinder]; art[label="Model paketi (joblib)",shape=cylinder]; raw[label="LendingClub CSV",shape=cylinder]; tr[label="scripts/train.py"];
+   db[label="SQLite",shape=cylinder]; art[label="Model paketi (joblib)",shape=cylinder]; raw[label="credit_risk_dataset.csv",shape=cylinder]; tr[label="scripts/train.py"];
    {p1 p2}->e; p3->mc; p3->r; e->fb->rm; st->db; p1->st; raw->tr->art->rm;''',
  "4_veri_akisi": '''rankdir=LR; U[label="Banka çalışanı",fillcolor="#E2E8F0"]; p1[label="1.0 Doğrula",shape=circle]; p2[label="2.0 Özellik üret",shape=circle]; p3[label="3.0 Tahmin et",shape=circle];
    p4[label="4.0 Açıkla / Simüle et",shape=circle]; d1[label="D1 Model paketi",shape=cylinder]; d2[label="D2 Analiz kayıtları",shape=cylinder];
    U->p1[label="başvuru"]; p1->U[label="hata"]; p1->p2[label="temiz veri"]; p2->p3[label="özellik vektörü"]; d1->p2; d1->p3; p3->p4[label="PD"]; p4->U[label="risk, neden, öneri"]; p3->d2; d2->U[label="özet"];''',
- "5_ml_sureci": '''rankdir=TB; a[label="Ham veri 396.030 x 27"]; b[label="Temizlik, sızıntılı sütunları çıkar"]; c[label="Tabakalı ayrım 70 / 15 / 15"]; d[label="Dönüşümleri yalnız eğitimden öğren"];
+ "5_ml_sureci": '''rankdir=TB; a[label="Ham veri 32.581 x 12"]; b[label="Temizlik (32.409 kayıt), faiz ve notu çıkar"]; c[label="Tabakalı ayrım 70 / 15 / 15"]; d[label="Dönüşümleri yalnız eğitimden öğren"];
    e[label="LR, XGBoost, LightGBM eğit"]; f[label="Hiperparametre seçimi (eğitim içi dilim)"]; g[label="Platt kalibrasyonu + eşik taraması (doğrulama)"]; h[label="Son değerlendirme (test)"]; i[label="Model paketini kaydet"];
    a->b->c->d->f->e->g->h->i;''',
- "6_whatif": f'''a[label="Tutar / vade / gelir değiştir"]; b[label="Girdi geçerli mi?",{Q}]; c[label="Uyarı"]; d[label="DTI = eski DTI x eski gelir / yeni gelir\\nKredi/gelir, anapara yükü, bakiye/gelir"];
+ "6_whatif": f'''a[label="Tutar veya gelir değiştir"]; b[label="Girdi geçerli mi?",{Q}]; c[label="Uyarı"]; d[label="Kredi/gelir oranını yeniden hesapla\\n(vade yalnızca taksiti değiştirir)"];
    e[label="Aynı model ile tahmin"]; f[label="Delta = (yeni PD - eski PD) x 100 puan"]; g[label="Gösterge, grafik, tabloyu güncelle"]; a->b; b->c[label="Hayır"]; b->d[label="Evet"]; d->e->f->g;''',
- "7_optimizasyon": f'''a[label="Min, maks, adım, vadeler, eşik"]; b[label="Tüm tutar x vade ızgarasını üret"]; c[label="Her kombinasyonda PD tahmini"]; d[label="Destek aralığında VE PD <= eşik ?",{Q}];
-   e[label="Ele"]; f[label="Uygun listeye ekle"]; g[label="Liste boş mu?",{Q}]; h[label="'Uygun tutar bulunamadı'"]; i[label="En büyük tutar; eşitlikte en düşük PD"]; a->b->c->d; d->e[label="Hayır"]; d->f[label="Evet"]; e->g; f->g; g->h[label="Evet"]; g->i[label="Hayır"];''',
+ "7_optimizasyon": f'''a[label="Min, maks, adım, eşik"]; b[label="Tüm tutarları üret"]; c[label="Her tutar için PD tahmini"]; d[label="Destek aralığında VE PD <= eşik ?",{Q}];
+   e[label="Ele"]; f[label="Uygun listeye ekle"]; g[label="Liste boş mu?",{Q}]; h[label="'Uygun tutar bulunamadı'"]; i[label="En büyük uygun tutar"]; a->b->c->d; d->e[label="Hayır"]; d->f[label="Evet"]; e->g; f->g; g->h[label="Evet"]; g->i[label="Hayır"];''',
 }
 
 

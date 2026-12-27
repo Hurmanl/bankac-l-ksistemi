@@ -1,28 +1,13 @@
 sutun,turkce,anlam,veri_tipi,eksik_yuzde,kullanim,gerekce
-loan_amnt,Kredi tutarı,Talep edilen anapara,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-term,Vade,36 veya 60 ay,metin,0.0,Girdi,Başvuru anında bilinebilir.
-int_rate,Faiz oranı,Platformun belirlediği faiz,ondalık sayı,0.0,Çıkarıldı,"Faiz, LendingClub'ın kendi risk değerlendirmesinden sonra belirlenir (sızıntı)."
-installment,Taksit,Aylık ödeme,ondalık sayı,0.0,Çıkarıldı,Faizden hesaplanır; faiz bilgisini dolaylı taşır (sızıntı).
-grade,Risk notu,A-G platform notu,metin,0.0,Çıkarıldı,LendingClub'ın risk notu; hedefi dolaylı olarak taşır (sızıntı).
-sub_grade,Alt risk notu,A1-G5,metin,0.0,Çıkarıldı,Risk notunun alt kırılımı (sızıntı).
-emp_title,Meslek unvanı,Serbest metin,metin,5.789,Çıkarıldı,Çok yüksek kardinaliteli serbest metin; ayrımcılık vekili olabilir.
-emp_length,Çalışma süresi,0-10+ yıl,metin,4.621,Girdi,Başvuru anında bilinebilir.
-home_ownership,Konut durumu,Kira / konut kredisi / sahip,metin,0.0,Girdi,Başvuru anında bilinebilir.
-annual_inc,Yıllık gelir,Beyan edilen gelir,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-verification_status,Gelir doğrulama,Doğrulandı mı,metin,0.0,Çıkarıldı (etkisi ölçüldü),Gelir doğrulaması kredi verenin iç sürecine bağlıdır; etkisi ayrıca ölçüldü.
-issue_d,Kredi açılış ayı,Fonlama tarihi,metin,0.0,Yalnızca zaman testi,Kredi fonlanınca oluşur; yalnızca zaman bazlı test ve geçmiş uzunluğu hesabı için.
-loan_status,Kredi durumu,Fully Paid / Charged Off,metin,0.0,Hedef,Yalnızca hedef değişken olarak kullanılır.
-purpose,Kredi amacı,Başvuru kategorisi,metin,0.0,Girdi,Başvuru anında bilinebilir.
-title,Kredi başlığı,Serbest metin,metin,0.443,Çıkarıldı,'purpose' ile tekrarlı serbest metin.
-dti,Borç/gelir oranı,Aylık borç ödemesi / gelir (%),ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-earliest_cr_line,İlk kredi tarihi,En eski kredi hattı,metin,0.0,Kredi geçmişi (yıl) olarak,Başvuru anında bilinebilir.
-open_acc,Açık hesap,Açık kredi hattı sayısı,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-pub_rec,Olumsuz kayıt,Kamu kaydı sayısı,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-revol_bal,Döner bakiye,Kart vb. bakiye,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-revol_util,Kullanım oranı,Limit kullanım %,ondalık sayı,0.07,Girdi,Başvuru anında bilinebilir.
-total_acc,Toplam hesap,Tüm kredi hatları,ondalık sayı,0.0,Girdi,Başvuru anında bilinebilir.
-initial_list_status,Listeleme durumu,Platform kararı (W/F),metin,0.0,Çıkarıldı,Platformun listeleme kararı; başvuru bilgisi değildir.
-application_type,Başvuru türü,Bireysel / ortak,metin,0.0,Girdi,Başvuru anında bilinebilir.
-mort_acc,Konut kredisi hesabı,Mortgage sayısı,ondalık sayı,9.543,Girdi,Başvuru anında bilinebilir.
-pub_rec_bankruptcies,İflas kaydı,İflas sayısı,ondalık sayı,0.135,Girdi,Başvuru anında bilinebilir.
-address,Adres,Adres metni,metin,0.0,Çıkarıldı,Gizlilik/ayrımcılık riski ve posta kodunda yapay sızıntı (bazı kodlar %100 temerrüt).
+person_age,Yaş,Başvuranın yaşı,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.
+person_income,Yıllık gelir,Beyan edilen yıllık gelir,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.
+person_home_ownership,Konut durumu,Kiracı / konut kredili / ev sahibi / diğer,metin,0.0,Girdi,Başvuru anında bilinebilir.
+person_emp_length,Çalışma süresi,Yıl,ondalık sayı,2.747,Girdi,Başvuru anında bilinebilir.
+loan_intent,Kredi amacı,6 kategori,metin,0.0,Girdi,Başvuru anında bilinebilir.
+loan_grade,Kredi notu,"A-G, kredi verenin notu",metin,0.0,Çıkarıldı,Kredi verenin risk notu; hedefi dolaylı olarak taşır (sızıntı).
+loan_amnt,Kredi tutarı,Talep edilen tutar,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.
+loan_int_rate,Faiz oranı,Uygulanan faiz (%),ondalık sayı,9.564,Çıkarıldı,"Faiz, kredi verenin risk değerlendirmesinden sonra belirlenir (sızıntı)."
+loan_status,Kredi durumu,"0: ödedi, 1: temerrüt",tam sayı,0.0,Hedef,Başvuru anında bilinebilir.
+loan_percent_income,Kredi/gelir oranı,Tutar / gelir (yuvarlanmış),ondalık sayı,0.0,Çıkarıldı (yeniden hesaplandı),Ham sütun iki basamağa yuvarlanmış; oran tutar ve gelirden yeniden hesaplanır.
+cb_person_default_on_file,Geçmişte ödememe,Y / N,metin,0.0,Girdi,Başvuru anında bilinebilir.
+cb_person_cred_hist_length,Kredi geçmişi,Yıl,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.

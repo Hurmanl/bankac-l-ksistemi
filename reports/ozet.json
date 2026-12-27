@@ -1,35 +1,148 @@
 {
-  "n_raw": 396030,
-  "n_clean": 396029,
-  "n_train": 277220,
-  "n_valid": 59404,
-  "n_test": 59405,
-  "n_features": 35,
-  "base_rate": 0.1961270513017986,
-  "sha256": "ab721e30dab1f0dc2c42eed8e5889d0bfa50cbfc77ee5734ba13afffd7c92623",
+  "n_raw": 32581,
+  "n_clean": 32409,
+  "n_train": 22686,
+  "n_valid": 4861,
+  "n_test": 4862,
+  "n_features": 15,
+  "base_rate": 0.2187046807985436,
+  "sha256": "b32fa6878cc21181e78cd91ceafeaaa0e48a830fab2acd8ba56fc8879124ab1b",
   "best_params": {
-    "max_depth": 5,
-    "learning_rate": 0.03,
+    "max_depth": 4,
+    "learning_rate": 0.05,
     "min_child_weight": 20,
-    "subsample": 0.85,
-    "colsample_bytree": 0.6,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
     "reg_lambda": 10.0
   },
-  "trees": 929,
+  "trees": 257,
   "ablation": {
-    "Ana model (rastgele ayrım)": 0.7013110900270302,
-    "Zaman bazlı: 2007-2013 eğitim, 2014 test": 0.6835269221233794,
-    "Zaman bazlı: 2007-2014 eğitim, 2015 test": 0.6959132857238861,
-    "+ verification_status": 0.7053250140684855,
-    "+ int_rate ve sub_grade (SIZINTILI, kullanılmadı)": 0.7272712698858077
+    "Ana model": 0.8687165038479949,
+    "Yaş çıkarılırsa": 0.8660408975278684,
+    "+ faiz ve kredi notu (SIZINTILI, kullanılmadı)": 0.9424107002461658
   },
+  "cv": {
+    "mean": 0.868726684561685,
+    "std": 0.005815318777171861,
+    "folds": [
+      0.8682266591486307,
+      0.8642269675808791,
+      0.8788008645822085,
+      0.8666423398479075,
+      0.8657365916487991
+    ]
+  },
+  "artifacts": {
+    "rules": [
+      {
+        "key": "kiraci_oran",
+        "ad": "Kiracı ve kredi/gelir oranı %31 ve üstü",
+        "n": 2247,
+        "temerrut": 1.0
+      },
+      {
+        "key": "kiraci_tadilat",
+        "ad": "Kiracı, amaç ev tadilatı ve yıllık gelir 48.000 $ altı",
+        "n": 408,
+        "temerrut": 1.0
+      },
+      {
+        "key": "dusuk_gelir",
+        "ad": "Yıllık gelir 20.000 $ altı",
+        "n": 1036,
+        "temerrut": 0.8108108108108109
+      }
+    ],
+    "toplam_n": 3307,
+    "temerrut_payi": 0.43891083521444696,
+    "kalan_temerrut": 0.13665727441412961,
+    "kiraci_alt": 0.20733347490620796,
+    "kiraci_olmayan_ust": 0.24721448467966572,
+    "gelir_ust": 0.3153910849453322,
+    "test_hepsi": {
+      "n": 4862,
+      "temerrut": 0.21863430686960098,
+      "roc_auc": 0.8687165038479949,
+      "recall": 0.6904985888993415,
+      "precision": 0.6152556580050293
+    },
+    "test_kural1_haric": {
+      "n": 4500,
+      "temerrut": 0.15577777777777777,
+      "roc_auc": 0.8009210322259893,
+      "recall": 0.5306704707560628,
+      "precision": 0.44765342960288806
+    },
+    "test_haric": {
+      "n": 4357,
+      "temerrut": 0.13426669726876292,
+      "roc_auc": 0.7656540319583798,
+      "recall": 0.4376068376068376,
+      "precision": 0.3699421965317919
+    }
+  },
+  "paradox": {
+    "n": 200,
+    "kisitli": 0,
+    "kisitsiz": 110
+  },
+  "age_groups": [
+    {
+      "grup": "20-25",
+      "n": 2314,
+      "temerrut": 0.22990492653414002,
+      "ortalama_pd": 0.2368069589138031,
+      "isaretlenen": 0.25583405358686256,
+      "yanlis_alarm": 0.11784511784511785,
+      "recall": 0.7180451127819549,
+      "roc_auc": 0.8807229563808512
+    },
+    {
+      "grup": "26-35",
+      "n": 2003,
+      "temerrut": 0.20668996505242138,
+      "ortalama_pd": 0.2105872482061386,
+      "isaretlenen": 0.23764353469795307,
+      "yanlis_alarm": 0.12334801762114538,
+      "recall": 0.6763285024154589,
+      "roc_auc": 0.8620201384518565
+    },
+    {
+      "grup": "36 ve üstü",
+      "n": 545,
+      "temerrut": 0.21467889908256882,
+      "ortalama_pd": 0.2044592946767807,
+      "isaretlenen": 0.22935779816513763,
+      "yanlis_alarm": 0.12383177570093458,
+      "recall": 0.6153846153846154,
+      "roc_auc": 0.8404325425353463
+    }
+  ],
+  "steps": [
+    [
+      "Ham veri",
+      32581
+    ],
+    [
+      "Tekrarlanan satırlar silindi",
+      32416
+    ],
+    [
+      "100 yaş ve üstü (hatalı) silindi",
+      32411
+    ],
+    [
+      "Yaşla çelişen çalışma süresi silindi",
+      32409
+    ]
+  ],
   "support": {
     "loan_min": 500.0,
-    "loan_max": 40000.0,
-    "inc_min": 15500.285,
+    "loan_max": 35000.0,
+    "inc_min": 12000.0,
     "inc_max": 300000.0,
-    "lti_max": 0.49979786571238927
+    "lti_max": 0.5292306052855928
   },
-  "lr_intercept": -1.5416193313329767,
-  "seconds": 224
+  "lr_intercept": -1.6918165604942927,
+  "seconds": 15
 }

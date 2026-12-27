@@ -19,7 +19,7 @@ with st.sidebar, st.expander("Bankanın kuralları"):
     cost_fn = st.session_state.get("cost_fn", C.COST_FN)
     cost_fp = st.session_state.get("cost_fp", C.COST_FP)
     presets = {"Maliyete göre": None, "Gereken puanı ben seçeyim": "custom", "Çok temkinli (90 puan)": .10,
-               "Temkinli (80 puan)": .20, "Alternatif (75 puan)": .25, "70 puan (en fazla %30 risk)": .30, "Yüksek tolerans (60 puan)": .40}
+               "5:1 maliyet (83 puan)": 1 / 6, "Temkinli (80 puan)": .20, "70 puan (en fazla %30 risk)": .30, "Yüksek tolerans (60 puan)": .40}
     choice = presets[st.selectbox("Risk iştahı", list(presets))]
     cost_thr = cost_fp / (cost_fp + cost_fn)
     if choice == "custom":

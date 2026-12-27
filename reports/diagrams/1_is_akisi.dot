@@ -1,5 +1,5 @@
 digraph G{graph[dpi=160,pad=0.3,nodesep=0.35,ranksep=0.4,fontname="DejaVu Sans"];node[shape=box,style="rounded,filled",fillcolor="#EFF6FF",color="#2563EB",fontname="DejaVu Sans",fontsize=11,fontcolor="#0F172A"];edge[color="#475569",fontname="DejaVu Sans",fontsize=9];rankdir=TB; a[label="Banka çalışanı başvuruyu girer"]; b[label="Geçerli mi?",shape=diamond,style=filled,fillcolor="#FEF3C7",color="#F59E0B"]; c[label="Hata mesajı, düzeltme"];
-   d[label="Kredi/gelir ve bağlı değişkenler"]; e[label="Model temerrüt olasılığını tahmin eder"]; f[label="Risk eşiğiyle karşılaştırma"];
+   d[label="Kredi/gelir oranını hesapla"]; e[label="Model temerrüt olasılığını tahmin eder"]; f[label="Risk eşiğiyle karşılaştırma"];
    g[label="Risk ve nedenleri (SHAP)"]; h[label="Alternatif koşul gerekli mi?",shape=diamond,style=filled,fillcolor="#FEF3C7",color="#F59E0B"]; i[label="What-If: aynı model, yeni girdi"];
    j[label="Eşiğe uygun en yüksek tutar"]; k[label="Öneriler ve varsayımlar"]; l[label="Nihai karar: banka çalışanı",fillcolor="#D1FAE5",color="#10B981"];
    a->b; b->c[label="Hayır"]; c->a; b->d[label="Evet"]; d->e->f->g->h; h->i[label="Evet"]; i->j->k->l; h->k[label="Hayır"];}

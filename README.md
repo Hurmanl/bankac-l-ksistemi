@@ -19,20 +19,15 @@ python -m pip install --upgrade pip
 pip install -r requirements-app.txt   # yalnızca uygulama; testler ve notebook için requirements.txt
 ```
 
-### Veri dosyası (depoya ve ZIP’e dahil değildir)
+### Veri dosyası (depoya dahil değildir; uygulamayı açmak için gerekmez)
 
-```powershell
-git clone --depth 1 https://github.com/GauravAero/Lending-Club-Project "$env:TEMP\lc"
-Copy-Item "$env:TEMP\lc\lending_club_loan_two.csv.gz" data\raw\
-Get-FileHash data\raw\lending_club_loan_two.csv.gz -Algorithm SHA256
-```
-Beklenen özet: `ab721e30dab1f0dc2c42eed8e5889d0bfa50cbfc77ee5734ba13afffd7c92623`
+Kaggle'dan indirin: https://www.kaggle.com/datasets/laotse/credit-risk-dataset ve `credit_risk_dataset.csv` dosyasını `data/raw/` klasörüne koyun. Yalnızca yeniden eğitim ve testler için gerekir; eğitim betiği dosyanın doğru sürüm olduğunu kendisi kontrol eder.
 
 ### Çalıştırma
 
 ```powershell
 streamlit run app/streamlit_app.py --server.port 8600   # hazır model paketiyle açılır
-python -m scripts.train                 # yeniden eğitim (2 çekirdekte yaklaşık 3-4 dakika)
+python -m scripts.train                 # yeniden eğitim (2 çekirdekte yarım dakikadan kısa)
 python -m scripts.eda                   # grafikler ve veri sözlüğü
 python -m pytest -q                     # testler (veri dosyası gerekir)
 ```
@@ -61,4 +56,4 @@ Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` 
 | docs/ | Rapor, sunum, konuşma, demo, soru-cevap, ekip planı, öğrenme notları |
 
 ## Sınırlılıklar
-ABD LendingClub onaylı kredileri; Türkiye'ye doğrudan genellenemez. ROC-AUC yaklaşık 0,70. Ayrıntılar raporda.
+Veri setinin kaynağı ayrıntılı belgelenmemiştir ve yapay eşikler içerir. Test ROC-AUC 0,869; yapay gruplar hariç 0,766. Vade ve tarih yoktur. Türkiye'ye genellenemez. Ayrıntılar raporda.

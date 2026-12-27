@@ -11,8 +11,8 @@ def script(page, with_app):
     sys.path[:0] = [os.environ["CW_ROOT"], os.environ["CW_ROOT"] + "/app"]
     import streamlit as st
     import ui, views
-    st.session_state.setdefault("threshold", 1 / 6)
-    st.session_state.setdefault("cost_fn", 5.0)
+    st.session_state.setdefault("threshold", 1 / 4)
+    st.session_state.setdefault("cost_fn", 3.0)
     st.session_state.setdefault("cost_fp", 1.0)
     if with_app and "app" not in st.session_state:
         ui.set_application(ui.example_application(0), "Test")
@@ -51,7 +51,7 @@ def test_uygulama_dolu_acilir():
     from kredi_risk import storage
     at = AppTest.from_file(os.environ["CW_ROOT"] + "/app/streamlit_app.py", default_timeout=90).run()
     assert not at.exception, at.exception
-    assert any("31,3" in m.value and "Test örneği" in m.value for m in at.markdown)
+    assert any("36,6" in m.value and "Test örneği" in m.value for m in at.markdown)
     assert storage.load("analiz", ui_db()).empty
     at.button(key="new_application").click().run()
     assert not at.exception and at.info and "app" not in at.session_state
@@ -86,16 +86,16 @@ def test_bos_form_hata_gosterir():
 def test_ornek_basvuru_tek_tikla_sonuc():
     at = run("application", with_app=False)
     at.button(key="load_example").click().run()
-    assert not at.exception and at.session_state.app["loan_amnt"] == 14075
-    assert any("31,3" in m.value for m in at.markdown)
+    assert not at.exception and at.session_state.app["loan_amnt"] == 17000
+    assert any("36,6" in m.value for m in at.markdown)
     at = submit(at)
-    assert not at.exception and not at.error and at.session_state.app["annual_inc"] == 32000
+    assert not at.exception and not at.error and at.session_state.app["annual_inc"] == 50000
 
 
 def test_isim_puan_taksit_ve_senaryo():
     at = run("application", with_app=False)
     at.button(key="load_example").click().run()
-    assert any(">68,7<" in m.value and "gereken 83" in m.value for m in at.markdown)
+    assert any(">63,4<" in m.value and "gereken 75" in m.value for m in at.markdown)
     next(t for t in at.text_input if t.label.startswith("Ad")).input("Ayşe")
     at = submit(at)
     assert any("Ayşe" in m.value for m in at.markdown)
