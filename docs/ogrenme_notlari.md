@@ -52,7 +52,7 @@ title: Kredi Riski Tahminleme - Aşama Aşama Ne Yaptık, Neden, Nasıl
 - **Hocaya:** "SHAP log-odds cinsindendir; rho ve LGD varsayımdır."
 
 ## 8. Arayüz ve test
-- **Ne?** Dokuz ekranlı Streamlit uygulaması, 49 test.
+- **Ne?** Dört menülü Streamlit uygulaması (Özet, Başvuru Analizi, Senaryolar, Model ve Rapor), 51 test.
 - **Neden?** Çalıştığını göstermek gerekir.
 - **Nasıl?** pytest ve Streamlit AppTest.
 - **Kazancı:** Demo güvenilirliği.

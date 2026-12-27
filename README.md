@@ -6,7 +6,7 @@ Makine öğrenmesi destekli kredi riski, What-If ve kredi optimizasyonu karar de
 
 Önce projeyi indirin: `git clone https://github.com/Hurmanl/bankac-l-ksistemi.git` (ya da GitHub'da Code, Download ZIP).
 
-`Baslat.bat` dosyasına çift tıklayın; ilk açılışta paketleri kurar, sonra http://localhost:8501 adresinde açılır. Ctrl+C ile durur.
+`Baslat.bat` dosyasına çift tıklayın; ilk açılışta paketleri kurar, sonra http://localhost:8600 adresinde açılır. Ctrl+C ile durur.
 
 ## Kurulum (Windows PowerShell, Python 3.13)
 
@@ -16,7 +16,7 @@ py -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements-app.txt   # yalnızca uygulama; testler ve notebook için requirements.txt
 ```
 
 ### Veri dosyası (depoya ve ZIP’e dahil değildir)
@@ -31,7 +31,7 @@ Beklenen özet: `ab721e30dab1f0dc2c42eed8e5889d0bfa50cbfc77ee5734ba13afffd7c9262
 ### Çalıştırma
 
 ```powershell
-streamlit run app/streamlit_app.py      # hazır model paketiyle hemen açılır
+streamlit run app/streamlit_app.py --server.port 8600   # hazır model paketiyle açılır
 python -m scripts.train                 # yeniden eğitim (2 çekirdekte yaklaşık 3-4 dakika)
 python -m scripts.eda                   # grafikler ve veri sözlüğü
 python -m pytest -q                     # testler (veri dosyası gerekir)

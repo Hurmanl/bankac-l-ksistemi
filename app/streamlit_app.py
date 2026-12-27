@@ -11,17 +11,13 @@ st.set_page_config(page_title="Kredi Riski Tahminleme", page_icon="📈", layout
 ui.inject_css()
 st.logo(str(Path(__file__).parent / "logo.svg"), size="large", icon_image=str(Path(__file__).parent / "logo_icon.svg"))
 
-pages = [(views.dashboard, "Ana Dashboard", "dashboard"), (views.new_application, "Yeni Başvuru", "person_add"),
-         (views.risk_analysis, "Risk Analizi", "speed"), (views.whatif, "What-If Simülasyonu", "tune"),
-         (views.optimization, "Kredi Optimizasyonu", "target"), (views.risk_map, "Risk Haritası", "grid_view"),
-         (views.performance, "Model Performansı", "monitoring"), (views.portfolio, "Portföy Simülasyonu", "casino"),
-         (views.reports, "Raporlama", "description")]
-nav = st.navigation([st.Page(f, title=t, icon=f":material/{i}:", url_path=f.__name__, default=f is views.dashboard) for f, t, i in pages])
+pages = [(views.summary, "Özet", "home"), (views.application, "Başvuru Analizi", "speed"),
+         (views.scenarios, "Senaryolar", "tune"), (views.model_report, "Model ve Rapor", "description")]
+nav = st.navigation([st.Page(f, title=t, icon=f":material/{i}:", url_path=f.__name__, default=f is views.application) for f, t, i in pages])
 
-with st.sidebar:
-    st.markdown("**Risk politikası**")
-    st.session_state.cost_fn = st.number_input("Yanlış negatif maliyeti", 0.5, 100.0, C.COST_FN, 0.5)
-    st.session_state.cost_fp = st.number_input("Yanlış pozitif maliyeti", 0.5, 100.0, C.COST_FP, 0.5)
+with st.sidebar, st.expander("Banka politikası (eşik)"):
+    st.session_state.cost_fn = st.number_input("Kaçan batık kredinin maliyeti", 0.5, 100.0, C.COST_FN, 0.5)
+    st.session_state.cost_fp = st.number_input("Yanlış alarmın maliyeti", 0.5, 100.0, C.COST_FP, 0.5)
     presets = {"Maliyete göre": None, "Çok temkinli (%10)": .10, "Temkinli (%20)": .20, "Alternatif (%25)": .25,
                "İlk PDF örneği (%30)": .30, "Yüksek tolerans (%40)": .40, "Özel eşik": "custom"}
     choice = presets[st.selectbox("Risk iştahı", list(presets))]
@@ -30,7 +26,7 @@ with st.sidebar:
         st.session_state.threshold = st.slider("Risk eşiği (%)", 1.0, 80.0, round(cost_thr * 100, 1), 0.5) / 100
     else:
         st.session_state.threshold = cost_thr if choice is None else choice
-    st.metric("İnceleme eşiği", ui.pct(st.session_state.threshold, 2))
+    st.metric("İnceleme eşiği", ui.pct(st.session_state.threshold, 2), help="Bu ihtimalin üstündeki başvurular ek incelemeye ayrılır.")
     st.caption("Akademik maliyet varsayımıdır. Sistem onay/ret kararı vermez. Açık/koyu tema: sağ üst ⋮ menüsü → Settings.")
 
 nav.run()

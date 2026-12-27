@@ -124,7 +124,15 @@ def explain(model, app):
             return C.TR_VALUES.get(v, v)
         if _missing(v):
             return "boş"
-        return f"%{v*100:.1f}" if f in ("loan_to_income", "annual_burden", "revol_to_income", "open_acc_ratio") else f"{v:,.0f}" if abs(v) >= 100 else f"{v:g}" if f == "term" else f"{v:.1f}"
+        # Türkçe biçim: 4.948 $, %44,0, 14,8
+        tr = lambda text: text.replace(",", "_").replace(".", ",").replace("_", ".")
+        if f in ("loan_to_income", "annual_burden", "revol_to_income", "open_acc_ratio"):
+            return tr(f"%{v*100:.1f}")
+        if f in ("loan_amnt", "annual_inc", "revol_bal"):
+            return tr(f"{v:,.0f} $")
+        if f in ("dti", "revol_util"):
+            return tr(f"%{v:.1f}")
+        return tr(f"{v:g}" if float(v).is_integer() else f"{v:.1f}")
     out["deger"] = out.feature.map(fmt)
     order = out.katki.abs().sort_values(ascending=False).index
     return out.loc[order].reset_index(drop=True), float(base[0])
@@ -162,7 +170,7 @@ def optimize(model, app, support, threshold, amount_min=None, amount_max=None, s
     return dict(best=best, by_term=by_term, grid=grid[["loan_amnt", "term", "pd", "destekli", "uygun"]],
                 tried=len(grid), current_pd=current, requested=app["loan_amnt"], threshold=threshold,
                 assumptions=[
-                    f"Risk eşiği %{threshold*100:.2f}; olasılık kalibre edilmiş modelden gelir.",
+                    f"Risk eşiği %{threshold*100:.2f}".replace(".", ",") + "; olasılık kalibre edilmiş modelden gelir.",
                     "Gelir, mevcut borçlar ve kredi geçmişi değişmeden kalır.",
                     "Faiz oranı modele dahil değildir; fiyatlamanın riske etkisi hesaplanmaz.",
                     "Yalnızca eğitim verisinin desteklediği tutar, gelir ve kredi/gelir aralıkları değerlendirilir.",

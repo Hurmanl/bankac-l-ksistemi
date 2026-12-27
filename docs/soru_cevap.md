@@ -230,7 +230,7 @@ Python içinde hızlı ve çok sayfalı; React + FastAPI bu kapsam için fazla k
 
 **54. Testler neleri kapsıyor?**
 
-49 test: girdi, sızıntı, what-if, optimizasyon, kayıt-yükleme, SHAP, Monte Carlo, rapor, performans, arayüz.
+51 test: girdi, sızıntı, what-if, optimizasyon, kayıt-yükleme, SHAP, Monte Carlo, rapor, performans, arayüz.
 
 **55. Model adil mi?**
 

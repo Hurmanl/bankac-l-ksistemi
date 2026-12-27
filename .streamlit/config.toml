@@ -5,6 +5,7 @@ gatherUsageStats = false
 [client]
 toolbarMode = "viewer"
 [theme]
+base = "dark"
 primaryColor = "#2563EB"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 baseRadius = "0.6rem"
@@ -14,8 +15,8 @@ secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
 borderColor = "#E2E8F0"
 [theme.dark]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#16213A"
 textColor = "#E2E8F0"
 borderColor = "#334155"
 [theme.light.sidebar]
@@ -24,7 +25,7 @@ secondaryBackgroundColor = "#1E293B"
 textColor = "#E2E8F0"
 borderColor = "#334155"
 [theme.dark.sidebar]
-backgroundColor = "#0B1222"
+backgroundColor = "#0F172A"
 secondaryBackgroundColor = "#1E293B"
 textColor = "#E2E8F0"
 borderColor = "#334155"

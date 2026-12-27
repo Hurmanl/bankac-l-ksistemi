@@ -2,17 +2,17 @@
 title: Kredi Riski Tahminleme - Canlı Demo Senaryosu (yaklaşık 6 dakika)
 ---
 
-**Hazırlık:** `streamlit run app/streamlit_app.py`, tarayıcı %90 yakınlaştırma, Dashboard'da "Test setinden 25 gerçek kaydı ekle" düğmesine önceden basılmış olsun. İnternet kesilirse uygulama yine çalışır (yalnızca yazı tipi değişir).
+**Hazırlık:** `Baslat.bat` ile uygulamayı açın (http://localhost:8600), tarayıcıyı %90 yakınlaştırın. Özet ekranı dolu görünsün istiyorsanız "Test setinden 25 gerçek kaydı analiz edip ekle" düğmesine önceden basın. İnternet kesilirse uygulama yine çalışır (yalnızca yazı tipi değişir).
 
-| Süre | Ekran | Yapılacak | Söylenecek |
+| Süre | Menü / bölüm | Yapılacak | Söylenecek |
 |---|---|---|---|
-| 0:00 | Ana Dashboard | KPI kartlarını göster | "Kayıtlı analizlerin özeti." |
-| 0:45 | Yeni Başvuru | Boş formda "Doğrula" (hata mesajları), sonra 1 numaralı test kaydını yükle | "Geçersiz veri tahmine gitmez." |
-| 1:30 | Risk Analizi | Gösterge, faktörler, "Lojistik regresyon adım adım" sekmesi | "Sayı nereden geliyor, görebiliyoruz." |
-| 2:45 | What-If | Gelir %20 artır, vadeyi 60 yap, senaryoyu kaydet | "Model aynı, girdi değişiyor." |
-| 3:45 | Kredi Optimizasyonu | Eşik %16,67; sonra kenar çubuğundan %30 | "Politika öneriyi değiştiriyor." |
-| 4:30 | Risk Haritası | Tutar x Gelir sekmesi | "Mavi çizginin solu eşik altı." |
-| 5:00 | Portföy | ρ 0'dan 0,20'ye | "Kuyruk riski büyüyor." |
-| 5:30 | Raporlama | PDF indir ve aç | "Karar çalışana ait; rapor dosyaya eklenir." |
+| 0:00 | Başvuru Analizi (açılış ekranı) | "Örnek başvuru" düğmesine bas | "Tek tıkla gerçek bir test kaydı: ödememe ihtimali, eşiğe göre durum, üç neden." |
+| 1:00 | Başvuru Analizi | "Detay" bölümünü aç, "Lojistik regresyon adım adım" sekmesi | "Sayı nereden geliyor, görebiliyoruz." |
+| 2:00 | Senaryolar, Ne olursa? | Geliri %20 artır, vadeyi 60 ay yap, senaryoyu kaydet | "Model aynı, girdi değişiyor." |
+| 3:00 | Senaryolar, En yüksek tutar | Soldaki "Banka politikası (eşik)" bölümünden eşiği %30 yap, sonra geri al | "Politika öneriyi değiştiriyor." |
+| 3:45 | Senaryolar, Risk haritası | Tutar x Gelir sekmesi | "Mavi çizgi inceleme eşiği." |
+| 4:30 | Senaryolar, Portföy | Korelasyon ρ değerini 0'dan 0,20'ye getir | "Kuyruk riski büyüyor." |
+| 5:00 | Model ve Rapor, Rapor indir | PDF indir ve aç | "Karar çalışana ait; rapor dosyaya eklenir." |
+| 5:30 | Model ve Rapor, Model başarısı | ROC sekmesi | "Sayılar modelin görmediği test verisinden." |
 
 **Yedek plan:** Uygulama açılmazsa `reports/screenshots/` klasöründeki görüntüler kullanılır.

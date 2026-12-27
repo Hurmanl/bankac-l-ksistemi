@@ -21,7 +21,7 @@ G = {
    v[label="Girdi doğrulama"]; t[label="Temerrüt olasılığı tahmini"]; x[label="Tahmini açıklama"];
    U->{u1 u2 u3 u4 u5 u6}[arrowhead=none]; u1->v[style=dashed,label="include"]; {u2 u3 u4}->t[style=dashed,label="include"]; u2->x[style=dashed,label="include"];
    v->S[arrowhead=none]; t->M[arrowhead=none]; x->M[arrowhead=none];''',
- "3_mimari": '''rankdir=TB; subgraph cluster_ui{label="Sunum katmanı (Streamlit)"; color="#94A3B8"; p1[label="Dashboard / Başvuru"]; p2[label="Risk / What-If / Harita"]; p3[label="Performans / Portföy / Rapor"];}
+ "3_mimari": '''rankdir=TB; subgraph cluster_ui{label="Sunum katmanı (Streamlit)"; color="#94A3B8"; p1[label="Özet / Başvuru Analizi"]; p2[label="Senaryolar"]; p3[label="Model ve Rapor"];}
    subgraph cluster_app{label="Uygulama katmanı (kredi_risk)"; color="#94A3B8"; e[label="engine: doğrulama, senaryo, optimizasyon"]; mc[label="montecarlo"]; r[label="reporting"]; st[label="storage"];}
    subgraph cluster_m{label="Model katmanı"; color="#94A3B8"; fb[label="FeatureBuilder"]; rm[label="RiskModel: XGBoost + kalibrasyon + SHAP"];}
    db[label="SQLite",shape=cylinder]; art[label="Model paketi (joblib)",shape=cylinder]; raw[label="LendingClub CSV",shape=cylinder]; tr[label="scripts/train.py"];

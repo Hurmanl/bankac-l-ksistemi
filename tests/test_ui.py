@@ -2,7 +2,8 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
-PAGES = ["dashboard", "new_application", "risk_analysis", "whatif", "optimization", "risk_map", "performance", "portfolio", "reports"]
+PAGES = ["summary", "application", "scenarios", "model_report"]
+PARTS = ["whatif", "optimization", "risk_map", "portfolio", "performance", "reports"]
 
 
 def script(page, with_app):
@@ -31,36 +32,48 @@ def run(page, with_app=True):
     return at
 
 
-@pytest.mark.parametrize("page", PAGES)
+@pytest.mark.parametrize("page", PAGES + PARTS)
 def test_sayfa_acilir(page):
     run(page)
 
 
-@pytest.mark.parametrize("page", ["risk_analysis", "whatif", "optimization", "risk_map", "reports"])
+@pytest.mark.parametrize("page", ["scenarios", "whatif", "optimization", "risk_map", "reports"])
 def test_basvurusuz_sayfa_yonlendirir(page):
     at = run(page, with_app=False)
     assert at.info
     at.button(key="load_example").click().run()
-    assert not at.exception
+    assert not at.exception and "app" in at.session_state
 
 
-def test_dashboard_ornek_ekleme():
-    at = run("dashboard", with_app=False)
+def test_ozet_ornek_ekleme():
+    at = run("summary", with_app=False)
     at.button(key="seed").click().run()
     assert not at.exception and at.dataframe
 
 
+def submit(at):
+    return next(b for b in at.button if b.label == "Riski hesapla").click().run()
+
+
 def test_bos_form_hata_gosterir():
-    at = run("new_application", with_app=False)
-    at.button[-1].click().run()
-    assert at.error and not at.exception
+    at = submit(run("application", with_app=False))
+    assert at.error and not at.exception and "app" not in at.session_state
 
 
-def test_form_yukle_ve_analiz_et():
-    at = run("new_application", with_app=False)
-    at.button(key="load_into_form").click().run()
-    at.button[-1].click().run()
-    assert at.success and not at.exception
+def test_ornek_basvuru_tek_tikla_sonuc():
+    at = run("application", with_app=False)
+    at.button(key="load_example").click().run()
+    assert not at.exception and at.session_state.app["loan_amnt"] == 14075
+    assert any("31,3" in m.value for m in at.markdown)
+    at = submit(at)
+    assert not at.exception and not at.error and at.session_state.app["annual_inc"] == 32000
+
+
+def test_bolum_secimi():
+    at = run("scenarios")
+    for part in ["En yüksek tutar", "Risk haritası", "Portföy", "Ne olursa?"]:
+        at.radio(key="sc_part").set_value(part).run()
+        assert not at.exception
 
 
 def test_whatif_kaydirici_ve_kayit():
