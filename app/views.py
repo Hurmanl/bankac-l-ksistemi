@@ -1,4 +1,6 @@
 """Uygulama sayfaları."""
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -18,14 +20,19 @@ def thr():
 def summary():
     ui.header("Özet", "Bu bilgisayarda kaydedilen başvuru analizleri")
     df = storage.load("analiz", ui.db_path())
-    if df.empty:
-        st.info("Henüz kayıtlı analiz yok. 'Başvuru Analizi' sayfasından ilk analizi yapın.")
-        if st.button("Test setinden 25 gerçek kaydı analiz edip ekle", key="seed"):
-            apps = [ui.example_application(i) for i in range(25)]
-            for i, (a, p) in enumerate(zip(apps, engine.predict_many(ui.model(), apps))):
-                storage.save(f"Test örneği #{i+1}", a, float(p), thr(), path=ui.db_path())
+    if len(df) < 5:
+        apps = [ui.example_application(i) for i in range(25)]
+        probs = engine.predict_many(ui.model(), apps)
+        a, b = st.columns([3, 1], vertical_alignment="center")
+        a.info("Henüz kayıtlı analiz yok. Aşağıda 25 gerçek test kaydı örnek olarak gösteriliyor." if df.empty
+               else "Az sayıda kayıt var. İsterseniz 25 gerçek test kaydını ekleyebilirsiniz.")
+        if b.button("Bu 25 kaydı ekle", key="seed", width="stretch"):
+            for i, (x, p) in enumerate(zip(apps, probs)):
+                storage.save(f"Test örneği #{i+1}", x, float(p), thr(), path=ui.db_path())
             st.rerun()
-        return
+        if df.empty:
+            now = datetime.now().isoformat(timespec="seconds")
+            df = pd.DataFrame([{**x, "pd": float(p), "label": f"Test örneği #{i+1}", "created": now} for i, (x, p) in enumerate(zip(apps, probs))])
     above = int((df.pd > thr()).sum())
     c = st.columns(4)
     kpi(c[0], "Toplam analiz", len(df))
@@ -63,7 +70,7 @@ def summary():
 HISTORY = ["credit_history_years", "open_acc", "total_acc", "mort_acc", "revol_bal", "revol_util", "pub_rec", "pub_rec_bankruptcies"]
 
 
-def _load_example():
+def _load_example(save=True):
     n = st.session_state.get("ex_next", ui.first_example())
     app = ui.example_application(n)
     st.session_state.ex_next = (n + 1) % len(ui.bundle()["examples"])
@@ -72,7 +79,23 @@ def _load_example():
     st.session_state.form_ver = st.session_state.get("form_ver", 0) + 1
     st.session_state.form_errors = []
     ui.set_application(app, f"Test örneği #{n + 1}")
-    storage.save(st.session_state.label, app, engine.predict_one(ui.model(), app), thr(), path=ui.db_path())
+    if save:
+        storage.save(st.session_state.label, app, engine.predict_one(ui.model(), app), thr(), path=ui.db_path())
+
+
+def start():
+    """İlk açılışta hiçbir sayfa boş kalmasın: gerçek test kaydı yüklenir, geçmişe yazılmaz."""
+    if "started" not in st.session_state:
+        st.session_state.started = True
+        _load_example(save=False)
+
+
+def _new_application():
+    st.session_state.form = {}
+    st.session_state.ad = ""
+    st.session_state.form_ver = st.session_state.get("form_ver", 0) + 1
+    st.session_state.form_errors = []
+    st.session_state.pop("app", None)
 
 
 def _form():
@@ -125,10 +148,11 @@ def _form():
 
 
 def application():
-    a, b = st.columns([3, 1], vertical_alignment="center")
+    a, b, c = st.columns([2.4, .8, 1], vertical_alignment="center")
     a.title("Kredi başvurusu analizi")
-    b.button("Örnek başvuru", key="load_example", on_click=_load_example, width="stretch",
-             help="Modelin eğitimde görmediği gerçek bir test kaydını doldurur ve hesaplar.")
+    b.button("Yeni başvuru", key="new_application", on_click=_new_application, width="stretch", help="Formu boşaltır.")
+    c.button("Başka örnek başvuru" if "app" in st.session_state else "Örnek başvuru", key="load_example", on_click=_load_example,
+             width="stretch", help="Modelin eğitimde görmediği gerçek bir test kaydını doldurur ve hesaplar.")
     with st.container(key="analysis"):
         left, right = st.columns([1.1, 2], gap="large")
     with left:
@@ -162,10 +186,12 @@ def _result(app):
         bpay = engine.installment(best["loan_amnt"], int(best["term"]), _rate())
         offer = ("Önerilen en yüksek tutar", money(best["loan_amnt"]), f"{int(best['term'])} ay · ayda {money(bpay)}")
     name = st.session_state.get("ad")
+    if not name and st.session_state.label.startswith("Test örneği"):
+        name = st.session_state.label
     who = f"{name + ' · ' if name else ''}{money(app['loan_amnt'])} · {app['term']} ay"
     ui.hero(who, p <= thr(), [("Ödememe ihtimali", pct(p), f"sınır {pct(thr())}"),
                               ("Puan", _num(pts), f"100 üzerinden · gereken {need:.0f}"),
-                              ("Aylık taksit", money(pay), f"aylık gelirin {pct(pay / (app['annual_inc'] / 12))}’i"),
+                              ("Aylık taksit", money(pay), f"aylık gelire oranı {pct(pay / (app['annual_inc'] / 12))}"),
                               offer], pts, need, "Çubuk puanı, çizgi gereken puanı gösterir. Karar desteğidir; onay veya ret vermez.")
     t1, t2, t3, t4 = st.tabs(["Nedenler", "Öneri", "Senaryo dene", "Teknik detay"])
     with t1:
@@ -302,6 +328,13 @@ def scenario_table(app):
                           "Eşik": "Altında" if p <= thr() else "Üstünde"} for (n, _), a, p in zip(specs, apps, probs)])
 
 
+def _show_scenarios(table):
+    ui.table(["Senaryo", "Tutar", "Vade", "Gelir", "Risk", "Puan", "Değişim", "Durum"],
+             [[r["Senaryo"], money(r["Tutar"]), f"{r['Vade']} ay", money(r["Gelir"]), pct(r["İhtimal (%)"] / 100), _num(r["Puan"]),
+               f"{r['Değişim (yüzde puan)']:+.1f}".replace(".", ","), "Eşiğe uygun" if r["Eşik"] == "Altında" else "Eşiği aşıyor"]
+              for r in table.to_dict("records")])
+
+
 def whatif():
     st.caption("Tutarı, vadeyi veya geliri değiştirin; aynı model yeni bilgilerle tekrar hesaplar.")
     app = ui.require_application()
@@ -342,10 +375,7 @@ def whatif():
         st.toast("Senaryo kaydedildi")
     st.subheader("Senaryo karşılaştırması")
     table = scenario_table(app)
-    ui.table(["Senaryo", "Tutar", "Vade", "Gelir", "Risk", "Puan", "Değişim", "Durum"],
-             [[r["Senaryo"], money(r["Tutar"]), f"{r['Vade']} ay", money(r["Gelir"]), pct(r["İhtimal (%)"] / 100), _num(r["Puan"]),
-               f"{r['Değişim (puan)' if 'Değişim (puan)' in r else 'Değişim (yüzde puan)']:+.1f}".replace(".", ","),
-               "Eşiğe uygun" if r["Eşik"] == "Altında" else "Eşiği aşıyor"] for r in table.to_dict("records")])
+    _show_scenarios(table)
     fig = px.bar(table, x="Senaryo", y="İhtimal (%)", color="Eşik", color_discrete_map={"Altında": GREEN, "Üstünde": ORANGE},
                  category_orders={"Senaryo": table.Senaryo.tolist()})
     fig.update_layout(showlegend=False, xaxis_title=None)
@@ -535,8 +565,8 @@ def reports():
     expl, _ = engine.explain(ui.model(), app)
     table = scenario_table(app)
     label = st.session_state.label
-    st.write(f"**{label}** · {money(app['loan_amnt'])} · {app['term']} ay · PD {pct(p)}")
-    st.dataframe(table, hide_index=True, width="stretch")
+    st.write(f"**{label}** · {money(app['loan_amnt'])} · {app['term']} ay · ödememe ihtimali {pct(p)}")
+    _show_scenarios(table)
     c = st.columns(3)
     c[0].download_button("Müşteri analiz raporu (PDF)", reporting.customer_pdf(label, app, p, thr(), expl),
                          "musteri_analiz_raporu.pdf", "application/pdf", width="stretch")
@@ -548,6 +578,9 @@ def reports():
 # ---------------- Birleşik sayfalar ----------------
 def scenarios():
     ui.header("Senaryolar", "Koşullar değişirse risk ne olur?")
+    if "app" in st.session_state:
+        x = st.session_state.app
+        st.markdown(f"Başvuru: **{st.session_state.label}** · {money(x['loan_amnt'])} · {x['term']} ay".replace("$", "\\$"))
     parts = {"Ne olursa?": whatif, "En yüksek tutar": optimization, "Risk haritası": risk_map, "Portföy": portfolio}
     parts[st.radio("Bölüm", list(parts), horizontal=True, key="sc_part", label_visibility="collapsed")]()
 

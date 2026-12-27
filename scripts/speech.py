@@ -22,7 +22,7 @@ S = [
  (3, "Risk haritasında iki değişkeni birlikte görüyoruz. Renk risk sınıfını, mavi çizgi inceleme eşiğini gösteriyor. Verinin desteklemediği bölgeler boş bırakılıyor."),
  (3, "Portföy düzeyinde Monte Carlo yaptık. Korelasyon beklenen zararı değiştirmiyor ama kötü senaryodaki kaybı ciddi biçimde büyütüyor. LGD ve korelasyon varsayımdır."),
  (4, "Uygulamada risk göstergesi, puan, faktörler ve eşik karşılaştırması tek ekranda. Şimdi canlı demoya geçebiliriz."),
- (4, "Kod modülerdir. 53 otomatik test geçti. Testlerden biri açıklama hesabındaki bir hatayı yakaladı ve düzelttik."),
+ (4, "Kod modülerdir. 55 otomatik test geçti. Testlerden biri açıklama hesabındaki bir hatayı yakaladı ve düzelttik."),
  (4, "Güçlü yanımız sızıntı kontrolü ve tutarlılık. Zayıf yanımız orta düzey ayırma gücü, reddedilen başvuruların veride olmaması ve adalet denetimi yapamamamız."),
  (4, "Sonuç olarak model karar vermiyor, karar vereni bilgilendiriyor. Gelecekte yerel veri, model izleme ve adalet analizi planlıyoruz."),
  (0, "Dinlediğiniz için teşekkür ederiz. Sorularınızı alabiliriz."),

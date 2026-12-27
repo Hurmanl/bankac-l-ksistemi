@@ -80,7 +80,7 @@ Uygulamada risk göstergesi, puan, faktörler ve eşik karşılaştırması tek 
 
 ## Slayt 20:  (4. kişi)
 
-Kod modülerdir. 53 otomatik test geçti. Testlerden biri açıklama hesabındaki bir hatayı yakaladı ve düzelttik.
+Kod modülerdir. 55 otomatik test geçti. Testlerden biri açıklama hesabındaki bir hatayı yakaladı ve düzelttik.
 
 ## Slayt 21:  (4. kişi)
 

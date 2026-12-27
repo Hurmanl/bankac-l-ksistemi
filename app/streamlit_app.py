@@ -33,4 +33,5 @@ with st.sidebar, st.expander("Bankanın kuralları"):
     st.number_input("Yanlış alarmın maliyeti", 0.5, 100.0, C.COST_FP, 0.5, key="cost_fp")
     st.caption("Puan, faiz ve maliyetler varsayımdır. Sistem onay/ret kararı vermez.")
 
+views.start()
 nav.run()

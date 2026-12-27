@@ -2,11 +2,11 @@
 title: Kredi Riski Tahminleme - Canlı Demo Senaryosu (yaklaşık 6 dakika)
 ---
 
-**Hazırlık:** `Baslat.bat` ile uygulamayı açın (http://localhost:8600), tarayıcıyı %90 yakınlaştırın. Özet ekranı dolu görünsün istiyorsanız "Test setinden 25 gerçek kaydı analiz edip ekle" düğmesine önceden basın. İnternet kesilirse uygulama yine çalışır (yalnızca yazı tipi değişir).
+**Hazırlık:** `Baslat.bat` ile uygulamayı açın (http://localhost:8600), tarayıcıyı %90 yakınlaştırın. Uygulama gerçek bir test kaydıyla dolu açılır, ekstra hazırlık gerekmez. İnternet kesilirse uygulama yine çalışır (yalnızca yazı tipi değişir).
 
 | Süre | Menü / bölüm | Yapılacak | Söylenecek |
 |---|---|---|---|
-| 0:00 | Başvuru Analizi (açılış ekranı) | "Örnek başvuru" düğmesine bas, "Senaryo dene" sekmesinde bir senaryo ekle | "Tek tıkla gerçek bir test kaydı: ödememe ihtimali, eşiğe göre durum, üç neden." |
+| 0:00 | Başvuru Analizi (açılış ekranı) | Ekran dolu gelir: Test örneği #1. Özet kartını göster, "Senaryo dene" sekmesinde bir senaryo ekle | "Eğitimde görülmemiş gerçek bir kayıt: ödememe ihtimali %31,3, puan 68,7, altında nedenleri." |
 | 1:00 | Başvuru Analizi | "Teknik detay" sekmesi, "Lojistik regresyon adım adım" | "Sayı nereden geliyor, görebiliyoruz." |
 | 2:00 | Senaryolar, Ne olursa? | Geliri %20 artır, vadeyi 60 ay yap, senaryoyu kaydet | "Model aynı, girdi değişiyor." |
 | 3:00 | Senaryolar, En yüksek tutar | Soldaki "Bankanın kuralları" bölümünde "70 puan (en fazla %30 risk)" seç, sonra geri al | "Politika öneriyi değiştiriyor." |

@@ -45,6 +45,29 @@ def test_basvurusuz_sayfa_yonlendirir(page):
     assert not at.exception and "app" in at.session_state
 
 
+def test_uygulama_dolu_acilir():
+    """Kullanıcı hiçbir şeye basmadan sonuç görür; örnek kayıt geçmişe yazılmaz."""
+    import os
+    from kredi_risk import storage
+    at = AppTest.from_file(os.environ["CW_ROOT"] + "/app/streamlit_app.py", default_timeout=90).run()
+    assert not at.exception, at.exception
+    assert any("31,3" in m.value and "Test örneği" in m.value for m in at.markdown)
+    assert storage.load("analiz", ui_db()).empty
+    at.button(key="new_application").click().run()
+    assert not at.exception and at.info and "app" not in at.session_state
+
+
+def ui_db():
+    import os
+    from pathlib import Path
+    return Path(os.environ["KREDI_RISK_DB"])
+
+
+def test_ozet_bosken_onizleme():
+    at = run("summary", with_app=False)
+    assert at.info and any("Test örneği #1" in m.value for m in at.markdown)
+
+
 def test_ozet_ornek_ekleme():
     at = run("summary", with_app=False)
     at.button(key="seed").click().run()
