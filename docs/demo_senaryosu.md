@@ -6,10 +6,10 @@ title: Kredi Riski Tahminleme - Canlı Demo Senaryosu (yaklaşık 6 dakika)
 
 | Süre | Menü / bölüm | Yapılacak | Söylenecek |
 |---|---|---|---|
-| 0:00 | Başvuru Analizi (açılış ekranı) | "Örnek başvuru" düğmesine bas | "Tek tıkla gerçek bir test kaydı: ödememe ihtimali, eşiğe göre durum, üç neden." |
-| 1:00 | Başvuru Analizi | "Detay" bölümünü aç, "Lojistik regresyon adım adım" sekmesi | "Sayı nereden geliyor, görebiliyoruz." |
+| 0:00 | Başvuru Analizi (açılış ekranı) | "Örnek başvuru" düğmesine bas, "Senaryo dene" sekmesinde bir senaryo ekle | "Tek tıkla gerçek bir test kaydı: ödememe ihtimali, eşiğe göre durum, üç neden." |
+| 1:00 | Başvuru Analizi | "Teknik detay" sekmesi, "Lojistik regresyon adım adım" | "Sayı nereden geliyor, görebiliyoruz." |
 | 2:00 | Senaryolar, Ne olursa? | Geliri %20 artır, vadeyi 60 ay yap, senaryoyu kaydet | "Model aynı, girdi değişiyor." |
-| 3:00 | Senaryolar, En yüksek tutar | Soldaki "Banka politikası (eşik)" bölümünden eşiği %30 yap, sonra geri al | "Politika öneriyi değiştiriyor." |
+| 3:00 | Senaryolar, En yüksek tutar | Soldaki "Bankanın kuralları" bölümünde "70 puan (en fazla %30 risk)" seç, sonra geri al | "Politika öneriyi değiştiriyor." |
 | 3:45 | Senaryolar, Risk haritası | Tutar x Gelir sekmesi | "Mavi çizgi inceleme eşiği." |
 | 4:30 | Senaryolar, Portföy | Korelasyon ρ değerini 0'dan 0,20'ye getir | "Kuyruk riski büyüyor." |
 | 5:00 | Model ve Rapor, Rapor indir | PDF indir ve aç | "Karar çalışana ait; rapor dosyaya eklenir." |

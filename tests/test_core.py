@@ -153,3 +153,9 @@ def test_performans(app, model, support):
     engine.optimize(model, app, support, 0.2)
     engine.heatmap(model, app, support, "loan_amnt", "annual_inc")
     assert time.perf_counter() - t < 3
+
+
+def test_puan_ve_taksit():
+    assert engine.points(0.313) == pytest.approx(68.7)
+    assert engine.installment(12000, 12, 0) == pytest.approx(1000)
+    assert engine.installment(15000, 36, 11) == pytest.approx(491.08, abs=.01)

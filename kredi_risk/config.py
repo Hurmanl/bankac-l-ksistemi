@@ -47,7 +47,7 @@ LABELS = {
     "loan_amnt": "Kredi tutarı", "term": "Vade (ay)", "annual_inc": "Yıllık gelir",
     "dti": "Borç/gelir oranı (%)", "emp_length": "Çalışma süresi (yıl)",
     "credit_history_years": "Kredi geçmişi (yıl)", "open_acc": "Açık kredi hesabı",
-    "pub_rec": "Olumsuz kamu kaydı", "revol_bal": "Döner kredi bakiyesi",
+    "pub_rec": "Olumsuz kamu kaydı", "revol_bal": "Kredi kartı borcu",
     "revol_util": "Kredi kullanım oranı (%)", "total_acc": "Toplam kredi hesabı",
     "mort_acc": "Konut kredisi hesabı", "pub_rec_bankruptcies": "İflas kaydı",
     "home_ownership": "Konut durumu", "purpose": "Kredi amacı", "application_type": "Başvuru türü",

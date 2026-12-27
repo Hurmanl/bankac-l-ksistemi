@@ -15,18 +15,22 @@ pages = [(views.summary, "Özet", "home"), (views.application, "Başvuru Analizi
          (views.scenarios, "Senaryolar", "tune"), (views.model_report, "Model ve Rapor", "description")]
 nav = st.navigation([st.Page(f, title=t, icon=f":material/{i}:", url_path=f.__name__, default=f is views.application) for f, t, i in pages])
 
-with st.sidebar, st.expander("Banka politikası (eşik)"):
-    st.session_state.cost_fn = st.number_input("Kaçan batık kredinin maliyeti", 0.5, 100.0, C.COST_FN, 0.5)
-    st.session_state.cost_fp = st.number_input("Yanlış alarmın maliyeti", 0.5, 100.0, C.COST_FP, 0.5)
-    presets = {"Maliyete göre": None, "Çok temkinli (%10)": .10, "Temkinli (%20)": .20, "Alternatif (%25)": .25,
-               "İlk PDF örneği (%30)": .30, "Yüksek tolerans (%40)": .40, "Özel eşik": "custom"}
+with st.sidebar, st.expander("Bankanın kuralları"):
+    cost_fn = st.session_state.get("cost_fn", C.COST_FN)
+    cost_fp = st.session_state.get("cost_fp", C.COST_FP)
+    presets = {"Maliyete göre": None, "Gereken puanı ben seçeyim": "custom", "Çok temkinli (90 puan)": .10,
+               "Temkinli (80 puan)": .20, "Alternatif (75 puan)": .25, "70 puan (en fazla %30 risk)": .30, "Yüksek tolerans (60 puan)": .40}
     choice = presets[st.selectbox("Risk iştahı", list(presets))]
-    cost_thr = st.session_state.cost_fp / (st.session_state.cost_fp + st.session_state.cost_fn)
+    cost_thr = cost_fp / (cost_fp + cost_fn)
     if choice == "custom":
-        st.session_state.threshold = st.slider("Risk eşiği (%)", 1.0, 80.0, round(cost_thr * 100, 1), 0.5) / 100
+        st.session_state.threshold = 1 - st.slider("Gereken en az puan", 40, 95, round(100 * (1 - cost_thr))) / 100
     else:
         st.session_state.threshold = cost_thr if choice is None else choice
-    st.metric("İnceleme eşiği", ui.pct(st.session_state.threshold, 2), help="Bu ihtimalin üstündeki başvurular ek incelemeye ayrılır.")
-    st.caption("Akademik maliyet varsayımıdır. Sistem onay/ret kararı vermez. Açık/koyu tema: sağ üst ⋮ menüsü → Settings.")
+    st.metric("Gereken en az puan", f"{100 * (1 - st.session_state.threshold):.0f} / 100",
+              help=f"Ödememe ihtimali en fazla {ui.pct(st.session_state.threshold, 2)}. Üstündeki başvurular ek incelemeye ayrılır.")
+    st.number_input("Yıllık faiz (%), yalnızca taksit için", 0.0, 100.0, 11.0, 0.5, key="rate")
+    st.number_input("Kaçan batık kredinin maliyeti", 0.5, 100.0, C.COST_FN, 0.5, key="cost_fn")
+    st.number_input("Yanlış alarmın maliyeti", 0.5, 100.0, C.COST_FP, 0.5, key="cost_fp")
+    st.caption("Puan, faiz ve maliyetler varsayımdır. Sistem onay/ret kararı vermez.")
 
 nav.run()

@@ -51,9 +51,8 @@ def summary():
     view = df.head(15)[["created", "label", "loan_amnt", "term", "annual_inc", "pd"]].copy()
     view["created"] = view.created.str.replace("T", " ").str[:16]
     view["sınıf"] = view.pd.map(engine.risk_class)
-    view["pd"] = view.pd.map(pct)
-    view.columns = ["Tarih", "Başvuru", "Tutar ($)", "Vade", "Gelir ($)", "Ödememe ihtimali", "Risk sınıfı"]
-    st.dataframe(view, hide_index=True, width="stretch")
+    ui.table(["Başvuru", "Tarih", "Tutar", "Vade", "Gelir", "Risk", "Sınıf"],
+             [[r.label, r.created, money(r.loan_amnt), f"{r.term} ay", money(r.annual_inc), pct(r.pd), r.sınıf] for r in view.itertuples()])
     with st.expander("Geçmişi temizle"):
         if st.checkbox("Tüm analiz kayıtlarını silmek istiyorum") and st.button("Kayıtları sil"):
             storage.clear("analiz", ui.db_path())
@@ -69,9 +68,9 @@ def _load_example():
     app = ui.example_application(n)
     st.session_state.ex_next = (n + 1) % len(ui.bundle()["examples"])
     st.session_state.form = app
+    st.session_state.ad = ""
     st.session_state.form_ver = st.session_state.get("form_ver", 0) + 1
     st.session_state.form_errors = []
-    st.toast("Sonuç hesaplandı (telefonda formun altında).")
     ui.set_application(app, f"Test örneği #{n + 1}")
     storage.save(st.session_state.label, app, engine.predict_one(ui.model(), app), thr(), path=ui.db_path())
 
@@ -91,16 +90,18 @@ def _form():
                              format_func=fmt, key=f"f{v}_{field}")
 
     with st.form(f"basvuru{v}"):
+        st.markdown("**Kredi talebi**")
+        name = st.text_input("Ad (modele verilmez, kaydedilmez)", value=st.session_state.get("ad", ""), key=f"f{v}_ad", placeholder="İsteğe bağlı")
         app = {"loan_amnt": num(st, "loan_amnt", 500.0, "İstenen tutar ($)")}
         a, b = st.columns(2)  # satır satır: telefonda alan sırası bozulmaz
         app["term"] = sel(a, "term", [36, 60], lambda x: f"{x} ay")
         app["annual_inc"] = num(b, "annual_inc", 1000.0, "Yıllık gelir ($)")
+        st.markdown("**Başvuran**")
         a, b = st.columns(2)
         app["dti"] = num(a, "dti", label="Borç / gelir (%)", help="Aylık borç ödemesi / aylık gelir. Konut kredisi ve bu kredi hariç.", fmt="%.2f")
         app["emp_length"] = num(b, "emp_length", help="0 = 1 yıldan az, 10 = 10 yıl ve üzeri. Bilinmiyorsa boş bırakın.")
-        a, b = st.columns(2)
-        app["home_ownership"] = sel(a, "home_ownership", C.RAW_CATEGORICAL["home_ownership"], C.TR_VALUES.get)
-        app["purpose"] = sel(b, "purpose", C.RAW_CATEGORICAL["purpose"], C.TR_VALUES.get)
+        app["home_ownership"] = sel(st, "home_ownership", C.RAW_CATEGORICAL["home_ownership"], C.TR_VALUES.get)
+        app["purpose"] = sel(st, "purpose", C.RAW_CATEGORICAL["purpose"], C.TR_VALUES.get)
         with st.expander("Kredi geçmişi bilgileri", expanded=not d or bool(st.session_state.get("form_errors"))):
             a, b = st.columns(2)
             for i, f in enumerate(HISTORY):
@@ -110,6 +111,7 @@ def _form():
     if ok:
         errors, warnings = engine.validate(app, ui.support())
         st.session_state.form = app
+        st.session_state.ad = name.strip()[:40]
         st.session_state.form_errors = errors
         if errors:
             st.session_state.pop("app", None)
@@ -123,42 +125,108 @@ def _form():
 
 
 def application():
-    left, right = st.columns([1, 1.5], gap="large")
+    a, b = st.columns([3, 1], vertical_alignment="center")
+    a.title("Kredi başvurusu analizi")
+    b.button("Örnek başvuru", key="load_example", on_click=_load_example, width="stretch",
+             help="Modelin eğitimde görmediği gerçek bir test kaydını doldurur ve hesaplar.")
+    with st.container(key="analysis"):
+        left, right = st.columns([1.1, 2], gap="large")
     with left:
-        a, b = st.columns([1.3, 1])
-        a.subheader("Yeni başvuru")
-        b.button("Örnek başvuru", key="load_example", on_click=_load_example, width="stretch",
-                 help="Modelin eğitimde görmediği gerçek bir test kaydını doldurur ve hesaplar.")
         _form()
     with right:
         if "app" not in st.session_state:
-            st.info("Formu doldurup **Riski hesapla** deyin ya da **Örnek başvuru**ya basın.")
-            return
-        _result(st.session_state.app)
-    if "app" in st.session_state:
-        with st.expander("Detay: tüm nedenler, risk puanı ve hesap adımları"):
-            _details(st.session_state.app)
+            st.info("Başvuru bilgilerini girip **Riski hesapla** deyin ya da **Örnek başvuru** ile deneyin.")
+        else:
+            _result(st.session_state.app)
+
+
+def _rate():
+    return st.session_state.get("rate", 11.0)
+
+
+def _num(x, digits=1):
+    return f"{x:.{digits}f}".replace(".", ",")
 
 
 def _result(app):
-    p = engine.predict_one(ui.model(), app)
-    for w in engine.support_warnings(app, ui.support()):
+    model, s = ui.model(), ui.support()
+    p = engine.predict_one(model, app)
+    for w in engine.support_warnings(app, s):
         st.warning(w)
-    ui.result_gauge(p, thr())
-    expl, _ = engine.explain(ui.model(), app)
-    st.markdown("**Riski artıran 3 neden**")
-    ui.reasons(expl[expl.katki > 0].head(3))
-    r = engine.optimize(ui.model(), app, ui.support(), thr())
-    best = r["best"]
+    pts, need = engine.points(p), engine.points(thr())
+    pay = engine.installment(app["loan_amnt"], app["term"], _rate())
+    best = engine.optimize(model, app, s, thr())["best"]
     if best is None:
-        ui.note("Eşiğe uyan tutar bulunamadı", f"Eşik {pct(thr(), 2)} ile denenen tutar ve vadelerin hiçbiri uygun değil.", ok=False)
+        offer = ("Önerilen tutar", "Yok", "denenen tutarların hiçbiri uymuyor")
     else:
-        extra = ""
-        if thr() < .30:
-            alt = engine.optimize(ui.model(), app, ui.support(), .30)["best"]
-            extra = f" Eşik %30 olsaydı {money(alt['loan_amnt'])}." if alt else ""
-        ui.note(f"Eşiğe uyan en yüksek tutar: {money(best['loan_amnt'])}",
-                f"{int(best['term'])} ay, eşik {pct(thr(), 2)}.{extra}")
+        bpay = engine.installment(best["loan_amnt"], int(best["term"]), _rate())
+        offer = ("Önerilen en yüksek tutar", money(best["loan_amnt"]), f"{int(best['term'])} ay · ayda {money(bpay)}")
+    name = st.session_state.get("ad")
+    who = f"{name + ' · ' if name else ''}{money(app['loan_amnt'])} · {app['term']} ay"
+    ui.hero(who, p <= thr(), [("Ödememe ihtimali", pct(p), f"sınır {pct(thr())}"),
+                              ("Puan", _num(pts), f"100 üzerinden · gereken {need:.0f}"),
+                              ("Aylık taksit", money(pay), f"aylık gelirin {pct(pay / (app['annual_inc'] / 12))}’i"),
+                              offer], pts, need, "Çubuk puanı, çizgi gereken puanı gösterir. Karar desteğidir; onay veya ret vermez.")
+    t1, t2, t3, t4 = st.tabs(["Nedenler", "Öneri", "Senaryo dene", "Teknik detay"])
+    with t1:
+        _reasons_tab(app)
+    with t2:
+        _offer_tab(app, p, pay, best)
+    with t3:
+        _try_scenarios(app)
+    with t4:
+        _details(app)
+
+
+def _reasons_tab(app):
+    expl, _ = engine.explain(ui.model(), app)
+    top = max(expl.katki.abs().max(), 1e-9)
+    for title, rows, color in (("Riski artıran", expl[expl.katki > 0].head(3), "#FBBF24"),
+                               ("Riski azaltan", expl[expl.katki < 0].head(3), "#34D399")):
+        ui.table([title, "Bu başvuruda", "Etki gücü"], [[r.ad, r.deger, ui.bar(abs(r.katki) / top, color)] for r in rows.itertuples()])
+    helps = engine.what_would_help(ui.model(), app, ui.typical())
+    if helps:
+        ui.table(["Puanı ne artırır?", "Yeni puan", "Fark"], [[t, _num(v), "+" + _num(g)] for t, v, g in helps])
+    st.caption("Modelin davranışını gösterir; neden-sonuç kanıtı veya tavsiye değildir.")
+
+
+def _offer_tab(app, p, pay, best):
+    if best is None:
+        st.info(f"Denenen tutar ve vadelerin hiçbiri {engine.points(thr()):.0f} puana ulaşmadı.")
+        return
+    amount, months = best["loan_amnt"], int(best["term"])
+    new = engine.scenario(app, loan_amnt=amount, term=months)
+    bp = engine.predict_one(ui.model(), new)
+    bpay = engine.installment(amount, months, _rate())
+    income = app["annual_inc"] / 12
+    ui.table(["", "Talep", "Öneri"], [
+        ["Tutar", money(app["loan_amnt"]), f"<b>{money(amount)}</b>"], ["Vade", f"{app['term']} ay", f"{months} ay"],
+        ["Aylık taksit", money(pay), money(bpay)], ["Taksit / aylık gelir", pct(pay / income), pct(bpay / income)],
+        ["Ödememe ihtimali", pct(p), pct(bp)], ["Puan", _num(engine.points(p)), _num(engine.points(bp))]])
+    if thr() < .30:
+        alt = engine.optimize(ui.model(), app, ui.support(), .30)["best"]
+        if alt:
+            st.markdown(f"Gereken puan **70** olsaydı en yüksek tutar **{money(alt['loan_amnt'])}** olurdu.".replace("$", "\\$"))
+    st.caption(f"Yıllık faiz %{_rate():g} varsayılır. Faiz yalnızca taksit hesabındadır, puanı etkilemez.")
+
+
+def _try_scenarios(app):
+    s = ui.support()
+    with st.form("try_form", border=False):
+        a, b, c = st.columns([1, 1, .6], vertical_alignment="bottom")
+        amount = a.number_input("Denenecek tutar ($)", float(s["loan_min"]), float(s["loan_max"]),
+                                float(min(max(app["loan_amnt"], s["loan_min"]), s["loan_max"])), 500.0, format="%.0f", key="try_amt")
+        income = b.number_input("Denenecek yıllık gelir ($)", 1000.0, None, float(max(app["annual_inc"], 1000)), 1000.0, format="%.0f", key="try_inc")
+        add = c.form_submit_button("Senaryo ekle", width="stretch")
+    if add:
+        st.session_state.scenarios.append({"ad": f"Senaryo {len(st.session_state.scenarios) + 1}",
+                                           "degisiklik": dict(loan_amnt=amount, annual_inc=income)})
+    rows = [("Mevcut başvuru", {})] + [(x["ad"], x["degisiklik"]) for x in st.session_state.scenarios]
+    apps = [engine.scenario(app, **ch) for _, ch in rows]
+    probs = engine.predict_many(ui.model(), apps)
+    ui.table(["Senaryo", "Gelir", "Tutar", "Risk", "Puan", "Durum"],
+             [[n, money(x["annual_inc"]), money(x["loan_amnt"]), pct(float(p)), _num(engine.points(float(p))),
+               "Eşiğe uygun" if p <= thr() else "Eşiği aşıyor"] for (n, _), x, p in zip(rows, apps, probs)])
 
 
 def _details(app):
@@ -167,7 +235,7 @@ def _details(app):
     c = st.columns(3)
     kpi(c[0], "Ödememe ihtimali (PD)", pct(p), "temerrüt olasılığı", ui.CLASS_COLOR[cls])
     kpi(c[1], "Risk sınıfı", cls, f"<{pct(C.RISK_LOW,0)} düşük · ≥{pct(C.RISK_HIGH,0)} yüksek", ui.CLASS_COLOR[cls])
-    kpi(c[2], "Risk puanı", int(engine.score(p)), "300-850, yüksek puan düşük risk")
+    kpi(c[2], "Teknik risk puanı", int(engine.score(p)), "300-850 ölçeği, yüksek puan düşük risk")
     st.dataframe(pd.DataFrame([{k: pct(v) for k, v in engine.ratios(app).items()}]), hide_index=True, width="stretch")
     expl, base = engine.explain(ui.model(), app)
     t1, t2, t3, t4 = st.tabs(["Risk faktörleri", "Katkı grafiği (SHAP)", "Lojistik regresyon adım adım", "Puan formülü"])
@@ -230,7 +298,7 @@ def scenario_table(app):
     apps = [engine.scenario(app, **ch) for _, ch in specs]
     probs = engine.predict_many(ui.model(), apps)
     return pd.DataFrame([{"Senaryo": n, "Tutar": round(a["loan_amnt"]), "Vade": a["term"], "Gelir": round(a["annual_inc"]),
-                          "İhtimal (%)": round(float(p) * 100, 2), "Değişim (puan)": round(float(p - base_p) * 100, 2),
+                          "İhtimal (%)": round(float(p) * 100, 2), "Puan": round(engine.points(float(p)), 1), "Değişim (yüzde puan)": round(float(p - base_p) * 100, 2),
                           "Eşik": "Altında" if p <= thr() else "Üstünde"} for (n, _), a, p in zip(specs, apps, probs)])
 
 
@@ -257,20 +325,16 @@ def whatif():
     kpi(c[1], "Senaryo riski", pct(p1), "eşik altında" if p1 <= thr() else "eşik üstünde", GREEN if p1 <= thr() else ORANGE)
     kpi(c[2], "Değişim", f"{delta:+.2f} puan".replace(".", ","), "yüzde puan", GREEN if delta < 0 else (RED if delta > 0 else None))
     kpi(c[3], "Kredi/gelir", pct(new["loan_amnt"] / new["annual_inc"]), "borç/gelir %" + f"{new['dti']:.1f}".replace(".", ","))
-    a, b = st.columns([1, 1.6])
-    with a:
-        ui.result_gauge(p1, thr())
-    with b:
-        amounts = np.linspace(max(1000, s["loan_min"]), s["loan_max"], 80)
-        fig = go.Figure()
-        for t, col in ((36, BLUE), (60, ORANGE)):
-            pts = pd.DataFrame([engine.scenario(app, loan_amnt=x, term=t, annual_inc=income) for x in amounts])
-            y = np.where(engine.supported(pts, s), ui.model().predict_pd(pts) * 100, np.nan)
-            fig.add_scatter(x=amounts, y=y, name=f"{t} ay", line_color=col)
-        fig.add_hline(y=thr() * 100, line_dash="dash", line_color=RED, annotation_text="Eşik")
-        fig.add_scatter(x=[amt], y=[p1 * 100], mode="markers", name="Senaryo", marker=dict(size=13, color=GREEN))
-        fig.update_layout(title="Risk değişimi: tutar ve vade", xaxis_title="Kredi tutarı ($)", yaxis_title="İhtimal (%)")
-        show(fig, 300)
+    amounts = np.linspace(max(1000, s["loan_min"]), s["loan_max"], 80)
+    fig = go.Figure()
+    for t, col in ((36, BLUE), (60, ORANGE)):
+        pts = pd.DataFrame([engine.scenario(app, loan_amnt=x, term=t, annual_inc=income) for x in amounts])
+        y = np.where(engine.supported(pts, s), ui.model().predict_pd(pts) * 100, np.nan)
+        fig.add_scatter(x=amounts, y=y, name=f"{t} ay", line_color=col)
+    fig.add_hline(y=thr() * 100, line_dash="dash", line_color=RED, annotation_text="Eşik")
+    fig.add_scatter(x=[amt], y=[p1 * 100], mode="markers", name="Senaryo", marker=dict(size=13, color=GREEN))
+    fig.update_layout(title="Risk değişimi: tutar ve vade", xaxis_title="Kredi tutarı ($)", yaxis_title="İhtimal (%)")
+    show(fig, 320)
     if st.button("Bu senaryoyu kaydet", key="save_scenario"):
         name = f"Kayıtlı #{len(st.session_state.scenarios)+1}"
         st.session_state.scenarios.append({"ad": name, "degisiklik": dict(loan_amnt=amt, term=term, annual_inc=income)})
@@ -278,7 +342,10 @@ def whatif():
         st.toast("Senaryo kaydedildi")
     st.subheader("Senaryo karşılaştırması")
     table = scenario_table(app)
-    st.dataframe(table, hide_index=True, width="stretch")
+    ui.table(["Senaryo", "Tutar", "Vade", "Gelir", "Risk", "Puan", "Değişim", "Durum"],
+             [[r["Senaryo"], money(r["Tutar"]), f"{r['Vade']} ay", money(r["Gelir"]), pct(r["İhtimal (%)"] / 100), _num(r["Puan"]),
+               f"{r['Değişim (puan)' if 'Değişim (puan)' in r else 'Değişim (yüzde puan)']:+.1f}".replace(".", ","),
+               "Eşiğe uygun" if r["Eşik"] == "Altında" else "Eşiği aşıyor"] for r in table.to_dict("records")])
     fig = px.bar(table, x="Senaryo", y="İhtimal (%)", color="Eşik", color_discrete_map={"Altında": GREEN, "Üstünde": ORANGE},
                  category_orders={"Senaryo": table.Senaryo.tolist()})
     fig.update_layout(showlegend=False, xaxis_title=None)

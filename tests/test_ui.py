@@ -48,7 +48,7 @@ def test_basvurusuz_sayfa_yonlendirir(page):
 def test_ozet_ornek_ekleme():
     at = run("summary", with_app=False)
     at.button(key="seed").click().run()
-    assert not at.exception and at.dataframe
+    assert not at.exception and any("Test örneği #25" in m.value for m in at.markdown)
 
 
 def submit(at):
@@ -67,6 +67,19 @@ def test_ornek_basvuru_tek_tikla_sonuc():
     assert any("31,3" in m.value for m in at.markdown)
     at = submit(at)
     assert not at.exception and not at.error and at.session_state.app["annual_inc"] == 32000
+
+
+def test_isim_puan_taksit_ve_senaryo():
+    at = run("application", with_app=False)
+    at.button(key="load_example").click().run()
+    assert any(">68,7<" in m.value and "gereken 83" in m.value for m in at.markdown)
+    next(t for t in at.text_input if t.label.startswith("Ad")).input("Ayşe")
+    at = submit(at)
+    assert any("Ayşe" in m.value for m in at.markdown)
+    at.number_input(key="try_amt").set_value(1500.0)
+    next(b for b in at.button if b.label == "Senaryo ekle").click().run()
+    assert not at.exception and len(at.session_state.scenarios) == 1
+    assert any("Senaryo 1" in m.value and "1.500 $" in m.value for m in at.markdown)
 
 
 def test_bolum_secimi():

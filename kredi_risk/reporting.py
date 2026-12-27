@@ -49,7 +49,7 @@ def customer_pdf(label, app, pd_, threshold, expl, scenarios=None):
     story = [Paragraph("Kredi Riski Tahminleme - Başvuru Analiz Raporu", ss["Title"]),
              Paragraph(f"Başvuru: {escape(label)} | Tarih: {datetime.now():%d.%m.%Y %H:%M}", ss["Normal"]), Spacer(1, 10),
              _table([["Temerrüt olasılığı", "Risk sınıfı", "Risk puanı*", "İnceleme eşiği"],
-                     [f"%{pd_*100:.1f}", engine.risk_class(pd_), str(engine.score(pd_)), f"%{threshold*100:.2f}"]]),
+                     [f"%{pd_*100:.1f}", engine.risk_class(pd_), f"{engine.points(pd_):.1f} / 100 (teknik: {int(engine.score(pd_))})", f"%{threshold*100:.2f}"]]),
              Spacer(1, 6), Paragraph(f"Sonuç: tahmin {side}. Nihai karar banka çalışanına aittir.", ss["Normal"]),
              Paragraph("*Puan akademik amaçlı bir dönüşümdür; Findeks veya banka kredi notu değildir.", ss["Normal"]),
              Paragraph("En etkili beş faktör", ss["Heading2"])]
@@ -76,7 +76,7 @@ def excel(label, app, pd_, threshold, expl, scenarios=None):
     ws = wb.active
     ws.title = "Özet"
     sheet(ws, [["Gösterge", "Değer"], ["Başvuru", label], ["Temerrüt olasılığı", pd_], ["Risk eşiği", threshold],
-               ["Risk sınıfı", engine.risk_class(pd_)], ["Akademik risk puanı", int(engine.score(pd_))], ["Not", NOTE]])
+               ["Risk sınıfı", engine.risk_class(pd_)], ["Puan (0-100)", round(engine.points(pd_), 1)], ["Akademik risk puanı", int(engine.score(pd_))], ["Not", NOTE]])
     ws["B2"].data_type = "s"            # '=' ile başlayan etiket formül olarak çalışmasın
     ws["B3"].number_format = ws["B4"].number_format = "0.00%"
     sheet(wb.create_sheet("Başvuru"), _app_rows(app))

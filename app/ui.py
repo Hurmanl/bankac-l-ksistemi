@@ -1,5 +1,6 @@
 """Ortak görsel bileşenler, durum yönetimi ve model yükleme."""
 import base64
+import html
 import math
 import os
 import plotly.graph_objects as go
@@ -13,7 +14,7 @@ DARK = dict(card="#111C33", text="#F1F5F9", muted="#94A3B8", track="#24324F", wa
 LIGHT = dict(card="#FFFFFF", text="#0F172A", muted="#475569", track="#E2E8F0", warn="#FFFBEB", warntx="#92400E", okbg="#ECFDF5", oktx="#065F46", num="#B45309", good="#047857")
 
 CSS = """<style>
-.block-container{padding-top:2.2rem;max-width:1280px}
+.block-container{padding-top:4rem;max-width:1280px}
 .kpi,.card{background:%(card)s;border:1px solid rgba(148,163,184,.18);border-radius:16px}
 .kpi{padding:16px 18px;min-height:112px;margin-bottom:.6rem}
 .kpi .t{font-size:.8rem;color:%(muted)s}
@@ -28,6 +29,31 @@ CSS = """<style>
 .reasons .v{font-size:1.35rem;font-weight:700;color:%(num)s}
 .reasons .s{font-size:.82rem}
 .note{border-radius:14px;padding:16px 20px;margin-bottom:.8rem}
+h1{font-size:1.75rem!important;letter-spacing:-.02em;padding-bottom:.2rem!important}
+h2,h3{font-size:1.1rem!important}
+[data-testid="stNumberInputStepDown"],[data-testid="stNumberInputStepUp"]{display:none}
+.hero{background:%(card)s;border:1px solid rgba(148,163,184,.18);border-radius:18px;padding:22px 24px;margin-bottom:.6rem}
+.hero .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.hero .who{font-size:1.15rem;font-weight:700}
+.chip{border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:20px 0 18px}
+.tiles .l{font-size:.78rem;color:%(muted)s}
+.tiles .n{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;line-height:1.35;white-space:nowrap}
+.tiles .h{font-size:.78rem;color:%(muted)s}
+.track{position:relative;height:8px;border-radius:8px;background:%(track)s}
+.track i{display:block;height:100%%;border-radius:8px}
+.track b{position:absolute;top:-4px;width:3px;height:16px;background:%(text)s;border-radius:2px}
+.foot{font-size:.75rem;color:%(muted)s;margin-top:10px}
+.tbl{width:100%%;border-collapse:collapse;font-size:.9rem;margin-bottom:.6rem}
+.tbl tr,.tbl th,.tbl td{border-left:0!important;border-right:0!important}
+.tbl th:first-child{width:34%%}
+.tbl th{border-top:0!important;font-size:.75rem;font-weight:600;color:%(muted)s;text-align:right;padding:6px 8px}
+.tbl td{padding:9px 8px;text-align:right;border:0;border-top:1px solid rgba(148,163,184,.18)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td.bar{width:28%%}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.st-key-analysis>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]>div{width:100%%!important}
+.st-key-analysis>[data-testid="stLayoutWrapper"]>[data-testid="stHorizontalBlock"]{flex-direction:column-reverse}}
 [data-testid="stSidebarNav"] a{padding:.55rem .75rem;border-radius:10px}
 [data-testid="stSidebarNav"] a[aria-current="page"]{background:#2563EB}
 [data-testid="stSidebarNav"] a[aria-current="page"] *{color:#fff}
@@ -42,7 +68,7 @@ def inject_css():
     st.markdown(CSS % palette(), unsafe_allow_html=True)
 
 
-def result_gauge(p, thr):
+def result_gauge(p, thr, title=None, extra=None):
     """Yarım daire gösterge (B tasarımı): dolu yay olasılık, beyaz/koyu çizgi inceleme eşiği."""
     c = palette()
     def pt(frac, r):
@@ -59,9 +85,33 @@ def result_gauge(p, thr):
     data = base64.b64encode(svg.encode()).decode()
     text = "Ek inceleme önerilir" if above else "Eşiğin altında"
     bg, tx = (c["warn"], c["warntx"]) if above else (c["okbg"], c["oktx"])
-    st.markdown(f'<div class="card"><img alt="Ödememe ihtimali {pct(p)}, inceleme eşiği {pct(thr, 2)}" src="data:image/svg+xml;base64,{data}"><br>'
+    head = f'<div style="font-size:1.35rem;font-weight:700;margin-bottom:6px">{html.escape(title)}</div>' if title else ""
+    foot = f'<div style="margin-top:12px">{extra}</div>' if extra else ""
+    st.markdown(f'<div class="card">{head}<img alt="Ödememe ihtimali {pct(p)}, inceleme eşiği {pct(thr, 2)}" src="data:image/svg+xml;base64,{data}"><br>'
                 f'<span class="pill" style="background:{bg};color:{tx}">{text} · eşik {pct(thr, 2)}</span>'
-                f'<div class="muted">Sistem onay veya ret vermez.</div></div>', unsafe_allow_html=True)
+                f'{foot}<div class="muted">Sistem onay veya ret vermez.</div></div>', unsafe_allow_html=True)
+
+
+def hero(who, ok, tiles, score, need, foot):
+    """Sonuç özeti: durum, dört temel rakam ve 0-100 puan çubuğu (çizgi = gereken puan)."""
+    c = palette()
+    bg, tx, fill = (c["okbg"], c["oktx"], "#34D399") if ok else (c["warn"], c["warntx"], "#FBBF24")
+    chip = "Eşiğe uygun" if ok else "Ek inceleme önerilir"
+    cells = "".join(f'<div><div class="l">{a}</div><div class="n">{b}</div><div class="h">{h}</div></div>' for a, b, h in tiles)
+    st.markdown(f'<div class="hero"><div class="top"><span class="who">{html.escape(who)}</span>'
+                f'<span class="chip" style="background:{bg};color:{tx}">{chip}</span></div><div class="tiles">{cells}</div>'
+                f'<div class="track"><i style="width:{score:.1f}%;background:{fill}"></i><b style="left:{need:.1f}%"></b></div>'
+                f'<div class="foot">{foot}</div></div>', unsafe_allow_html=True)
+
+
+def table(head, rows):
+    h = "".join(f"<th>{x}</th>" for x in head)
+    body = "".join("<tr>" + "".join(x if str(x).startswith("<td") else f"<td>{x}</td>" for x in r) + "</tr>" for r in rows)
+    st.markdown(f'<table class="tbl"><tr>{h}</tr>{body}</table>', unsafe_allow_html=True)
+
+
+def bar(share, color):
+    return f'<td class="bar"><div class="track"><i style="width:{share*100:.0f}%;background:{color}"></i></div></td>'
 
 
 def reasons(rows):
@@ -138,7 +188,7 @@ def set_application(app, label):
     st.session_state.app = dict(app)
     st.session_state.label = label
     st.session_state.scenarios = []
-    for k in [k for k in st.session_state if str(k).startswith("wi_")]:
+    for k in [k for k in st.session_state if str(k).startswith(("wi_", "try_"))]:
         del st.session_state[k]
 
 
@@ -156,6 +206,14 @@ def example_application(i):
         else:
             app[k] = int(v) if k == "term" else round(float(v), 2)
     return app
+
+
+@st.cache_data
+def typical():
+    """Eğitimde kullanılmamış gerçek örnek kayıtlardan tipik değerler."""
+    ex = bundle()["examples"]
+    return {"loan_to_income": float((ex.loan_amnt / ex.annual_inc).median()), "emp_length": float(ex.emp_length.median()),
+            "home_ownership": str(ex.home_ownership.mode()[0]), "purpose": str(ex.purpose.mode()[0])}
 
 
 def first_example():

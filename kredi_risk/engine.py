@@ -80,6 +80,41 @@ def scenario(app, loan_amnt=None, term=None, annual_inc=None):
     return new
 
 
+def points(p):
+    """Anlaşılır puan: 100 - ödememe ihtimali (%). Yüksek puan düşük risk."""
+    return 100 * (1 - p)
+
+
+def installment(amount, months, yearly_rate):
+    """Eşit taksitli (anüite) aylık ödeme. Faiz yalnızca bu hesapta kullanılır, modele girmez."""
+    r = yearly_rate / 100 / 12
+    return amount / months if r == 0 else amount * r / (1 - (1 + r) ** -months)
+
+
+def what_would_help(model, app, typical, min_gain=5.0):
+    """Her bilgiyi tek tek daha olağan bir değerle değiştirir; puanı en az min_gain artıranları döndürür.
+    typical: gerçek kayıtlardan alınan tipik değerler. Modelin davranışıdır, tavsiye veya nedensellik değildir."""
+    tries = []
+    amount = typical["loan_to_income"] * app["annual_inc"]
+    if app["loan_amnt"] > amount:
+        tries.append(("Tutar tipik tutar/gelir oranına inseydi", {"loan_amnt": float(round(amount, -2))}))
+    if app["term"] != 36:
+        tries.append(("Vade 36 ay olsaydı", {"term": 36}))
+    for key, text in (("home_ownership", "Konut durumu en yaygın durum olsaydı"), ("purpose", "Kredi amacı en yaygın amaç olsaydı")):
+        if app[key] != typical[key]:
+            tries.append((text, {key: typical[key]}))
+    if app.get("pub_rec", 0) or app.get("pub_rec_bankruptcies", 0):
+        tries.append(("Olumsuz kamu kaydı olmasaydı", {"pub_rec": 0, "pub_rec_bankruptcies": 0}))
+    if app.get("emp_length") is not None and app["emp_length"] == app["emp_length"] and app["emp_length"] < typical["emp_length"]:
+        tries.append(("Çalışma süresi tipik süre kadar olsaydı", {"emp_length": typical["emp_length"]}))
+    if not tries:
+        return []
+    probs = predict_many(model, [app] + [{**app, **ch} for _, ch in tries])
+    now = points(float(probs[0]))
+    out = [(text, points(float(p)), points(float(p)) - now) for (text, _), p in zip(tries, probs[1:])]
+    return sorted([r for r in out if r[2] >= min_gain], key=lambda r: -r[2])[:3]
+
+
 def ratios(app):
     inc = app["annual_inc"]
     return {"Kredi/gelir oranı": app["loan_amnt"] / inc,

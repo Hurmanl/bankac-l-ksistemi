@@ -91,7 +91,7 @@ text(s, ['EL = PD × LGD × EAD', '1.000 test kredisi, 10.000 simülasyon', 'LGD
 sec('Uygulama ve sonuç');
 s = slide('Canlı uygulama', who[3]); img(s, 'screenshots/03_risk.png', 0.6, 1.3, 12.1, 5.9);
 s = slide('Mimari ve kalite', who[3]); img(s, 'diagrams/3_mimari.png', 0.6, 1.3, 7.2, 5.6);
-text(s, ['Python, scikit-learn, XGBoost, Streamlit, Plotly, SQLite', '51 otomatik test geçti', 'Test, açıklama hatası yakaladı ve düzeltildi', 'PDF ve Excel raporu'], 8.2, 1.8, 4.5, 5);
+text(s, ['Python, scikit-learn, XGBoost, Streamlit, Plotly, SQLite', '53 otomatik test geçti', 'Test, açıklama hatası yakaladı ve düzeltildi', 'PDF ve Excel raporu'], 8.2, 1.8, 4.5, 5);
 s = slide('Güçlü ve zayıf yönler', who[3]);
 s.addText('Güçlü', { x: 0.6, y: 1.5, w: 5.8, h: 0.5, fontSize: 22, bold: true, color: C.accent2, isTextBox: true, margin: 0 });
 s.addText('Zayıf', { x: 6.9, y: 1.5, w: 5.8, h: 0.5, fontSize: 22, bold: true, color: C.accent4, isTextBox: true, margin: 0 });
