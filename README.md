@@ -4,6 +4,8 @@ Makine öğrenmesi destekli kredi riski, What-If ve kredi optimizasyonu karar de
 
 ## Hızlı başlatma (Windows)
 
+Önce projeyi indirin: `git clone https://github.com/Hurmanl/bankac-l-ksistemi.git` (ya da GitHub'da Code, Download ZIP).
+
 `Baslat.bat` dosyasına çift tıklayın; ilk açılışta paketleri kurar, sonra http://localhost:8501 adresinde açılır. Ctrl+C ile durur.
 
 ## Kurulum (Windows PowerShell, Python 3.13)
