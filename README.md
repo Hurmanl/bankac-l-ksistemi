@@ -6,7 +6,7 @@ Makine öğrenmesi destekli kredi riski, What-If ve kredi optimizasyonu karar de
 
 Önce projeyi indirin: `git clone https://github.com/Hurmanl/bankac-l-ksistemi.git` (ya da GitHub'da Code, Download ZIP).
 
-`Baslat.bat` dosyasına çift tıklayın; ilk açılışta paketleri kurar, sonra http://localhost:8600 adresinde açılır. Ctrl+C ile durur.
+`Baslat.bat` dosyasına çift tıklayın; ilk açılışta paketleri kurar, sonra tarayıcıda http://localhost:8600 adresini kendisi açar. Ctrl+C ile durur. 8600 doluysa 8601 ve sonrasını dener, adresi pencereye yazar.
 
 ## Kurulum (Windows PowerShell, Python 3.13)
 
@@ -26,7 +26,10 @@ Kaggle'dan indirin: https://www.kaggle.com/datasets/laotse/credit-risk-dataset v
 ### Çalıştırma
 
 ```powershell
-streamlit run app/streamlit_app.py --server.port 8600   # hazır model paketiyle açılır
+python -m web.api                       # ana arayüz: http://localhost:8600
+python -m web.egit                      # ana arayüzün modelini yeniden eğitir (veri dosyası gerekir)
+pip install -r requirements-detay.txt   # isteğe bağlı: ayrıntılı analiz ekranları
+streamlit run app/streamlit_app.py --server.port 8610
 python -m scripts.train                 # yeniden eğitim (2 çekirdekte yarım dakikadan kısa)
 python -m scripts.eda                   # grafikler ve veri sözlüğü
 python -m pytest -q                     # testler (veri dosyası gerekir)
@@ -48,6 +51,9 @@ Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` 
 | kredi_risk/montecarlo.py | Portföy simülasyonu |
 | kredi_risk/reporting.py | PDF ve Excel |
 | kredi_risk/storage.py | SQLite analiz geçmişi (MySQL kullanılmadı) |
+| web/api.py | Ana arayüzün servisi: POST /api/what-if (FastAPI) |
+| web/index.html | Ana arayüz (tek sayfa, Tailwind) |
+| web/egit.py | Ana arayüzün modeli: models/kredi_modeli.joblib ve model_meta.json |
 | app/ | Streamlit arayüzü (streamlit_app.py, views.py, ui.py, logo) |
 | scripts/ | train, eda, diagrams, facts, notebooks, report.js, deck.js, speech |
 | tests/ | Birim ve arayüz testleri |

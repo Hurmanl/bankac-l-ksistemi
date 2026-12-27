@@ -1,0 +1,19 @@
+/* Derleme (yalnızca index.html'deki sınıflar değişirse gerekir; Node.js ister):
+   npm i -D @tailwindcss/cli tailwindcss
+   npx @tailwindcss/cli -i web/tailwind.src.css -o web/static/tailwind.css --minify */
+@import "tailwindcss" source(none);
+@source "./index.html";
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@theme { --font-sans: "Inter", "Segoe UI", system-ui, sans-serif; --color-ink: #0f1f3d; --color-line: #dbe3ec; }
+@layer components {
+  .panel { @apply rounded-xl border border-line bg-white px-5 py-4 shadow-sm; }
+  .kutu { @apply rounded-lg border border-line bg-slate-50 p-3.5; }
+  .etiket { @apply mb-1 block text-[13px] font-medium text-slate-700; }
+  .girdi { @apply h-9 w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 text-[14px] text-ink outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 aria-invalid:border-red-600 aria-invalid:ring-2 aria-invalid:ring-red-600/15; }
+  .secim { @apply cursor-pointer appearance-none bg-no-repeat pr-8; background-position: right .6rem center; background-size: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .rozet { @apply inline-block whitespace-nowrap rounded px-2 py-0.5 text-[12.5px] font-semibold; }
+}

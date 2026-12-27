@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kredi Risk Karar Destek Sistemi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1f3d'/%3E%3Cpath d='M16 6 6 12h20zM8 14v8M13.3 14v8M18.7 14v8M24 14v8M6 25h20' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/tailwind.css">
+</head>
+<body class="min-h-screen bg-slate-100 font-sans text-ink antialiased">
+
+<!-- İkonlar -->
+<svg class="hidden" aria-hidden="true"><defs>
+  <symbol id="i-banka" viewBox="0 0 24 24"><path d="M12 3 3 8h18zM5 10.5v7M9.7 10.5v7M14.3 10.5v7M19 10.5v7M4 20h16"/></symbol>
+  <symbol id="i-kisi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></symbol>
+  <symbol id="i-para" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v0M17.5 14.5v0"/></symbol>
+  <symbol id="i-ev" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></symbol>
+  <symbol id="i-is" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5h6v2.5M3 13h18"/></symbol>
+  <symbol id="i-hedef" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-takvim" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></symbol>
+  <symbol id="i-yuzde" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-uyari" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.3v.2"/></symbol>
+</defs></svg>
+
+<header class="border-b border-line bg-white">
+  <div class="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-7">
+    <div class="flex min-w-0 items-center gap-3.5">
+      <div class="grid size-13 shrink-0 place-items-center rounded-xl bg-slate-200/80"><svg class="size-8 fill-none stroke-ink stroke-[1.6]" stroke-linecap="round" stroke-linejoin="round"><use href="#i-banka"/></svg></div>
+      <div class="min-w-0">
+        <h1 class="text-[19px] font-bold leading-tight tracking-tight sm:text-[25px]">KREDİ RİSK KARAR DESTEK SİSTEMİ</h1>
+        <p class="mt-1 text-[13px] text-slate-600 sm:text-[14px]">Banka Risk Analisti Karar Destek Paneli • Model: XGBoost • Karar Eşiği: %33 (Sabit)</p>
+      </div>
+    </div>
+    <div class="flex flex-col items-start gap-1 sm:items-end">
+      <label class="flex items-baseline gap-1 text-[15px] font-medium">Analist:
+        <input id="analist" class="w-32 rounded border-b border-dashed border-slate-400 bg-transparent px-1 outline-none placeholder:font-normal placeholder:text-slate-500 focus:border-blue-600" placeholder="adınızı yazın" maxlength="40" autocomplete="off"></label>
+      <span id="baglanti" class="rozet bg-slate-200 text-slate-700" role="status">Model kontrol ediliyor</span>
+      <time id="saat" class="text-[13px] tabular-nums text-slate-600"></time>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto grid max-w-[1680px] gap-4 px-4 py-4 sm:px-7 lg:grid-cols-2">
+
+  <!-- 1 ve 2: girdiler -->
+  <section class="panel lg:row-span-2" aria-labelledby="b1">
+    <h2 id="b1" class="mb-3 text-[17px] font-semibold">1. Başvuru ve Senaryo Girdileri</h2>
+    <form id="form" novalidate>
+      <fieldset class="kutu">
+        <legend class="float-left mb-2.5 w-full text-[15px] font-semibold">Başvuru Profili (Sabit Girdiler)</legend>
+        <div class="clear-both grid grid-cols-2 gap-x-3.5 gap-y-2.5 sm:grid-cols-12">
+          <div class="col-span-2 sm:col-span-4"><label class="etiket" for="ad">Ad (Model dışı)</label><input class="girdi" id="ad" value="Ayşe Y." maxlength="40" autocomplete="off"></div>
+          <div class="sm:col-span-2"><label class="etiket" for="yas">Yaş</label><input class="girdi" id="yas" value="27" inputmode="numeric" autocomplete="off"></div>
+          <div class="sm:col-span-3"><label class="etiket" for="yillik_gelir">Yıllık Gelir</label><input class="girdi" id="yillik_gelir" value="48.000 $" inputmode="numeric" data-para autocomplete="off"></div>
+          <div class="col-span-2 sm:col-span-3"><label class="etiket" for="ev_sahipligi">Ev Sahipliği</label>
+            <select class="girdi secim" id="ev_sahipligi"><option value="RENT">Kira</option><option value="OWN">Kendi evi</option><option value="MORTGAGE">İpotekli</option><option value="OTHER">Diğer</option></select></div>
+          <div class="sm:col-span-6"><label class="etiket" for="calisma_suresi">Çalışma Süresi (Yıl)</label><input class="girdi" id="calisma_suresi" value="3" inputmode="decimal" autocomplete="off"></div>
+          <div class="sm:col-span-6"><label class="etiket" for="kredi_amaci">Kredi Amacı</label>
+            <select class="girdi secim" id="kredi_amaci"><option value="PERSONAL">İhtiyaç</option><option value="EDUCATION">Eğitim</option><option value="MEDICAL">Sağlık</option><option value="VENTURE">Girişim</option><option value="HOMEIMPROVEMENT">Ev tadilatı</option><option value="DEBTCONSOLIDATION">Borç birleştirme</option></select></div>
+          <div class="sm:col-span-4"><label class="etiket" for="kredi_notu">Kredi Notu</label>
+            <select class="girdi secim" id="kredi_notu"><option value="A">A (en iyi)</option><option value="B" selected>B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G (en riskli)</option></select></div>
+          <div class="sm:col-span-4"><label class="etiket" for="gecmis_temerrut">Geçmiş Temerrüt</label>
+            <select class="girdi secim" id="gecmis_temerrut"><option value="N">Yok</option><option value="Y">Var</option></select></div>
+          <div class="col-span-2 sm:col-span-4"><label class="etiket" for="kredi_gecmisi_yili">Kredi Geçmişi (Yıl)</label><input class="girdi" id="kredi_gecmisi_yili" value="5" inputmode="numeric" autocomplete="off"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="kutu mt-3.5">
+        <legend class="float-left mb-2.5 w-full text-[15px] font-semibold">2. What-If Simülasyon Koşulları (Değiştirilebilir)</legend>
+        <div class="clear-both grid gap-3.5 sm:grid-cols-3">
+          <div><label class="etiket" for="kredi_tutari">Kredi Tutarı ($)</label>
+            <div class="relative"><input class="girdi pr-9" id="kredi_tutari" value="15.000 $" inputmode="numeric" data-para autocomplete="off">
+              <span class="absolute inset-y-1 right-1 flex w-6 flex-col overflow-hidden rounded bg-slate-200 text-[9px] leading-none text-slate-700"><button type="button" class="flex-1 cursor-pointer hover:bg-slate-300" data-adim="kredi_tutari" data-fark="500" aria-label="Tutarı 500 $ artır">▲</button><button type="button" class="flex-1 cursor-pointer hover:bg-slate-300" data-adim="kredi_tutari" data-fark="-500" aria-label="Tutarı 500 $ azalt">▼</button></span></div></div>
+          <div><label class="etiket" for="yillik_faiz_yuzde">Yıllık Faiz Oranı (%)</label>
+            <div class="relative"><input class="girdi pr-9" id="yillik_faiz_yuzde" value="36,0" inputmode="decimal" autocomplete="off">
+              <span class="absolute inset-y-1 right-1 flex w-6 flex-col overflow-hidden rounded bg-slate-200 text-[9px] leading-none text-slate-700"><button type="button" class="flex-1 cursor-pointer hover:bg-slate-300" data-adim="yillik_faiz_yuzde" data-fark="0.5" aria-label="Faizi 0,5 artır">▲</button><button type="button" class="flex-1 cursor-pointer hover:bg-slate-300" data-adim="yillik_faiz_yuzde" data-fark="-0.5" aria-label="Faizi 0,5 azalt">▼</button></span></div></div>
+          <div><label class="etiket" for="vade_ay">Kredi Vadesi (Ay)</label>
+            <select class="girdi secim" id="vade_ay"><option>12</option><option selected>24</option><option>36</option><option>48</option><option>60</option></select></div>
+        </div>
+      </fieldset>
+
+      <div id="hata" class="mt-3.5 hidden rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-[13.5px] text-red-800" role="alert"></div>
+      <div class="mt-3.5 flex flex-wrap justify-end gap-3">
+        <button id="hesapla" type="submit" class="h-9 cursor-pointer rounded-md bg-orange-600 px-4 text-[14px] font-semibold text-white hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:cursor-wait disabled:opacity-60">Hesapla</button>
+        <button id="ekle" type="button" class="h-9 cursor-pointer rounded-md bg-slate-700 px-4 text-[14px] font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 disabled:cursor-wait disabled:opacity-60">Senaryo Ekle</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 3: sonuç -->
+  <section class="panel" aria-labelledby="b3" aria-live="polite">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 id="b3" class="text-[17px] font-semibold">3. Model Risk Değerlendirmesi ve Ödeme Özeti</h2>
+      <span id="eski" class="rozet hidden bg-amber-100 text-amber-900">Girdiler değişti, Hesapla'ya basın</span>
+    </div>
+    <div id="sonuc" class="rounded-lg border border-line bg-slate-50 px-3.5 py-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span id="pd" class="rounded-md bg-slate-500 px-2.5 py-1 text-[17px] font-bold tabular-nums text-white">PD: –</span>
+        <strong id="durum" class="text-[17px] font-semibold text-slate-600">Hesaplanıyor</strong></div>
+      <p id="pdAlt" class="mt-1.5 text-[13px] text-slate-700">Sabit Karar Eşiği: %33,00</p>
+    </div>
+    <dl class="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-3 rounded-lg border border-line bg-slate-50 px-3.5 py-2.5 xl:grid-cols-4">
+      <div><dt class="text-[13px] text-slate-600">Aylık Taksit</dt><dd id="k_taksit" class="text-[17px] font-semibold tabular-nums">–</dd></div>
+      <div><dt class="text-[13px] text-slate-600">Toplam Geri Ödeme</dt><dd id="k_toplam" class="text-[17px] font-semibold tabular-nums">–</dd></div>
+      <div><dt class="text-[13px] text-slate-600">Toplam Faiz Maliyeti</dt><dd id="k_faiz" class="text-[17px] font-semibold tabular-nums">–</dd></div>
+      <div><dt class="text-[13px] text-slate-600">Kredi / Gelir Oranı</dt><dd id="k_oran" class="text-[17px] font-semibold tabular-nums">–</dd></div>
+    </dl>
+    <ul id="uyarilar" class="mt-2.5 hidden space-y-1 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-[13px] text-amber-900"></ul>
+    <p class="mt-2.5 flex gap-1.5 text-[12.5px] leading-snug text-slate-600"><svg class="mt-0.5 size-4 shrink-0 fill-none stroke-orange-600 stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-uyari"/></svg>
+      <span>Faiz oranı ve vade yalnızca ödeme planını hesaplar; modelin temerrüt olasılığını (PD) değiştirmez. Vergi (KKDF/BSMV), sigorta ve dosya masrafları dahil değildir. Yalnızca karar destek amaçlıdır.</span></p>
+  </section>
+
+  <!-- 4: profil özeti -->
+  <section class="panel" aria-labelledby="b4">
+    <h2 id="b4" class="mb-2.5 text-[17px] font-semibold">4. İncelenen Müşteri Profili Özeti (Uzman Görünümü)</h2>
+    <div class="relative"><dl id="profil" class="grid grid-cols-2 gap-x-4 gap-y-2 xl:grid-cols-4"></dl>
+      <p class="mt-2 text-[12.5px] leading-snug text-slate-600 xl:absolute xl:right-0 xl:bottom-0 xl:mt-0 xl:w-[48%]">Profil özetidir; temerrüdün nedenini kanıtlamaz.</p></div>
+  </section>
+
+  <!-- 5: senaryolar -->
+  <section class="panel min-w-0 lg:col-span-2" aria-labelledby="b5">
+    <h2 id="b5" class="mb-3 text-[17px] font-semibold">5. Karşılaştırmalı Senaryo Analizi (What-If)</h2>
+    <div class="overflow-x-auto rounded-lg border border-line" tabindex="0" role="region" aria-label="Senaryo tablosu">
+      <table class="w-full min-w-[1060px] text-left text-[13.5px] tabular-nums">
+        <thead class="bg-slate-50 text-[13px]"><tr class="[&>th]:px-3.5 [&>th]:py-2 [&>th]:font-semibold">
+          <th scope="col">Senaryo</th><th scope="col">Kredi Tutarı</th><th scope="col">Yıllık Faiz</th><th scope="col">Vade</th><th scope="col">Aylık Taksit</th><th scope="col">Toplam Ödeme</th><th scope="col">Toplam Faiz</th><th scope="col">Kredi/Gelir</th><th scope="col">PD (%)</th><th scope="col">Durum (Eşik: %33)</th></tr></thead>
+        <tbody id="tablo"><tr class="border-t border-line"><td colspan="10" class="px-3.5 py-4 text-slate-600">Hesaplanıyor</td></tr></tbody>
+      </table>
+    </div>
+    <p class="mt-2.5 text-[12.5px] text-slate-600">Bilgi Notu: Vergi (KKDF/BSMV), sigorta ve dosya masrafları finansal hesaplamalara dahil değildir. Sistem karar destek amaçlıdır; nihai kararı banka çalışanı verir.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PROFIL = ["yas", "yillik_gelir", "ev_sahipligi", "calisma_suresi", "kredi_amaci", "kredi_notu", "gecmis_temerrut", "kredi_gecmisi_yili"];
+const KOSUL = ["kredi_tutari", "yillik_faiz_yuzde", "vade_ay"];
+const METIN = new Set(["ev_sahipligi", "kredi_amaci", "kredi_notu", "gecmis_temerrut"]);
+
+// ---- Türkçe biçimler
+const sayi = (v, d = 0) => v.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const para = v => sayi(v, 2) + " $";
+const tutarYaz = v => sayi(v, Number.isInteger(v) ? 0 : 2) + " $";
+const faizYaz = v => sayi(v, Number.isInteger(Math.round(v * 1000) / 100) ? 1 : 2);
+const yuzde = (oran, d = 2) => "%" + sayi(oran * 100, d);
+// 15.000 $ -> 15000 ; 36,5 -> 36.5 ; boş veya geçersiz -> NaN (servis hatayı bildirir)
+const oku = el => {
+  const t = el.value.replace(/[\s$%]/g, "");
+  if (!t) return NaN;
+  if (el.hasAttribute("data-para")) return Number(t.replace(/\./g, "").replace(",", "."));
+  return Number(t.replace(",", "."));
+};
+const topla = alanlar => Object.fromEntries(alanlar.map(a => [a, METIN.has(a) ? $(a).value : oku($(a))]));
+
+// ---- Durum: ekrandaki bütün sonuçlar servisten gelir, burada PD hesaplanmaz
+let musteri = null, senaryolar = [], sira = 0;
+
+async function whatIf(m, k) {
+  let r;
+  try {
+    r = await fetch("/api/what-if", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ musteri: m, kosullar: k }) });
+  } catch { baglanti(false); throw { hatalar: [{ mesaj: "Model servisine ulaşılamıyor. Uygulamanın siyah penceresi açık mı?" }] }; }
+  if (r.status === 422) throw await r.json();
+  if (!r.ok) throw { hatalar: [{ mesaj: "Model servisi hata verdi (" + r.status + ")." }] };
+  baglanti(true);
+  return r.json();
+}
+
+function baglanti(ok) {
+  $("baglanti").textContent = ok ? "Canlı Model Entegrasyonu" : "Model bağlantısı yok";
+  $("baglanti").className = "rozet " + (ok ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800");
+}
+function hataGoster(e) {
+  document.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+  const liste = e ? (e.hatalar || [{ mesaj: "Beklenmeyen bir hata oluştu." }]) : [];
+  $("hata").classList.toggle("hidden", !liste.length);
+  $("hata").replaceChildren(...liste.map(h => Object.assign(document.createElement("p"), { textContent: h.mesaj })));
+  liste.forEach(h => h.alan && $(h.alan)?.setAttribute("aria-invalid", "true"));
+  if (e && !e.hatalar) console.error(e);
+}
+const mesgul = b => ["hesapla", "ekle"].forEach(i => $(i).disabled = b);
+
+async function hesapla() {
+  const no = ++sira, m = topla(PROFIL), k = topla(KOSUL);
+  mesgul(true);
+  try {
+    const kendi = senaryolar.filter(s => s.ozel);                       // eklenen senaryolar yeni profille yeniden hesaplanır
+    const azalt = o => ({ ...k, kredi_tutari: Math.round(k.kredi_tutari * o) });
+    const plan = [{ ad: "Başlangıç (Talep)", k }];
+    const ilk = await whatIf(m, k);                                      // girdi hatası varsa tek mesaj göster
+    plan.push({ ad: "Senaryo 1 (-%20)", k: azalt(.8) }, { ad: "Senaryo 2 (-%40)", k: azalt(.6) }, ...kendi.map(s => ({ ad: s.ad, k: s.k, ozel: true })));
+    const kalan = await Promise.all(plan.slice(1).map(p => whatIf(m, p.k)));
+    if (no !== sira) return;
+    musteri = m;
+    senaryolar = plan.map((p, i) => ({ ...p, r: i ? kalan[i - 1] : ilk }));
+    hataGoster(null); ciz();
+  } catch (e) { if (no === sira) hataGoster(e); }
+  finally { if (no === sira) mesgul(false); }
+}
+
+async function senaryoEkle() {
+  const m = topla(PROFIL), k = topla(KOSUL);
+  if (!musteri || JSON.stringify(m) !== JSON.stringify(musteri))
+    return hataGoster({ hatalar: [{ mesaj: "Başvuru profili değişti. Senaryoların aynı müşteriye ait olması için önce Hesapla'ya basın." }] });
+  if (senaryolar.some(s => JSON.stringify(s.k) === JSON.stringify(k)))
+    return hataGoster({ hatalar: [{ mesaj: "Bu koşullar tabloda zaten var. Önce tutarı, faizi veya vadeyi değiştirin." }] });
+  const no = ++sira;
+  mesgul(true);
+  try {
+    const r = await whatIf(m, k);
+    const enBuyuk = Math.max(2, ...senaryolar.filter(s => s.ozel).map(s => +s.ad.match(/\d+/)[0]));
+    senaryolar.push({ ad: "Senaryo " + (enBuyuk + 1) + " (özel)", k, r, ozel: true });
+    hataGoster(null); tabloCiz(); eskiMi();
+  } catch (e) { hataGoster(e); }
+  finally { if (no === sira) mesgul(false); }
+}
+
+// ---- Çizim
+function ciz() {
+  const r = senaryolar[0].r, risk = r.riskli;
+  $("sonuc").className = "rounded-lg border px-3.5 py-3 " + (risk ? "border-red-300 bg-red-50" : "border-green-300 bg-green-50");
+  $("pd").textContent = "PD: " + yuzde(r.temerrut_olasiligi, 1);
+  $("pd").className = "rounded-md px-2.5 py-1 text-[17px] font-bold tabular-nums text-white " + (risk ? "bg-red-600" : "bg-green-700");
+  $("durum").textContent = r.durum + " (Eşik: " + yuzde(r.karar_esigi, 1) + ")";
+  $("durum").className = "text-[17px] font-semibold " + (risk ? "text-red-700" : "text-green-800");
+  $("pdAlt").textContent = "Tahmini Temerrüt Olasılığı (PD): " + yuzde(r.temerrut_olasiligi) + " • Sabit Karar Eşiği: " + yuzde(r.karar_esigi);
+  $("k_taksit").textContent = para(r.aylik_taksit);
+  $("k_toplam").textContent = para(r.toplam_geri_odeme);
+  $("k_faiz").textContent = para(r.toplam_faiz_maliyeti);
+  $("k_oran").textContent = yuzde(r.kredi_gelir_orani);
+  $("uyarilar").classList.toggle("hidden", !r.uyarilar.length);
+  $("uyarilar").replaceChildren(...r.uyarilar.map(u => Object.assign(document.createElement("li"), { textContent: u })));
+  profilCiz(r); tabloCiz(); eskiMi();
+}
+
+function profilCiz(r) {
+  const sec = a => [...$(a).options].find(o => o.value === musteri[a]).textContent;
+  const alanlar = [["i-kisi", "Yaş", musteri.yas], ["i-para", "Yıllık Gelir", tutarYaz(musteri.yillik_gelir)], ["i-ev", "Ev Sahipliği", sec("ev_sahipligi")],
+    ["i-is", "Çalışma Süresi", sayi(musteri.calisma_suresi, Number.isInteger(musteri.calisma_suresi) ? 0 : 1) + " Yıl"], ["i-hedef", "Kredi Amacı", sec("kredi_amaci")], ["i-not", "Kredi Notu", sec("kredi_notu")],
+    ["i-saat", "Geçmiş Temerrüt", sec("gecmis_temerrut")], ["i-takvim", "Kredi Geçmişi", musteri.kredi_gecmisi_yili + " Yıl"], ["i-yuzde", "Mevcut Kredi/Gelir Oranı", yuzde(r.kredi_gelir_orani)]];
+  $("profil").replaceChildren(...alanlar.map(([ikon, ad, deger]) => {
+    const d = document.createElement("div");
+    d.className = "grid grid-cols-[20px_1fr] gap-x-2 leading-snug" + (ikon === "i-yuzde" ? " col-span-2" : "");
+    d.innerHTML = `<svg class="mt-0.5 size-[18px] fill-none stroke-slate-600 stroke-[1.7]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${ikon}"/></svg><dt class="text-[13px] text-slate-600"></dt><dd class="col-start-2 text-[14px] font-semibold"></dd>`;
+    d.children[1].textContent = ad; d.children[2].textContent = deger;
+    return d;
+  }));
+}
+
+function tabloCiz() {
+  $("tablo").replaceChildren(...senaryolar.map((s, i) => {
+    const r = s.r, tr = document.createElement("tr");
+    tr.className = "border-t border-line whitespace-nowrap [&>td]:px-3.5 [&>td]:py-1.5";
+    [(i + 1) + ". " + s.ad, tutarYaz(r.kredi_tutari), "%" + faizYaz(r.yillik_faiz_yuzde), r.vade_ay + " Ay", para(r.aylik_taksit), para(r.toplam_geri_odeme),
+      para(r.toplam_faiz_maliyeti), yuzde(r.kredi_gelir_orani), yuzde(r.temerrut_olasiligi)].forEach(t => tr.append(Object.assign(document.createElement("td"), { textContent: t })));
+    const td = document.createElement("td");
+    td.append(Object.assign(document.createElement("span"), { textContent: r.durum, className: "rozet " + (r.riskli ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800") }));
+    if (s.ozel) {
+      const sil = Object.assign(document.createElement("button"), { type: "button", textContent: "Sil", className: "ml-3 cursor-pointer text-[13px] text-slate-600 underline hover:text-red-700" });
+      sil.setAttribute("aria-label", s.ad + " satırını sil");
+      sil.onclick = () => { senaryolar.splice(i, 1); tabloCiz(); };
+      td.append(sil);
+    }
+    tr.append(td);
+    return tr;
+  }));
+}
+
+function eskiMi() {
+  if (!musteri) return;
+  const degisti = JSON.stringify([topla(PROFIL), topla(KOSUL)]) !== JSON.stringify([musteri, senaryolar[0].k]);
+  $("eski").classList.toggle("hidden", !degisti);
+}
+
+// ---- Olaylar
+$("form").addEventListener("submit", e => { e.preventDefault(); hesapla(); });
+$("ekle").onclick = senaryoEkle;
+$("form").addEventListener("input", eskiMi);
+const bicimle = el => { const v = oku(el); if (Number.isFinite(v)) el.value = el.hasAttribute("data-para") ? tutarYaz(v) : el.id === "yillik_faiz_yuzde" ? faizYaz(v) : el.value; };
+document.querySelectorAll("[data-para], #yillik_faiz_yuzde").forEach(el => el.addEventListener("blur", () => bicimle(el)));
+document.querySelectorAll("[data-adim]").forEach(b => b.onclick = () => {
+  const el = $(b.dataset.adim), v = oku(el);
+  el.value = String(Math.max(0, (Number.isFinite(v) ? v : 0) + Number(b.dataset.fark))).replace(".", ",");
+  bicimle(el); eskiMi();
+});
+const saat = () => $("saat").textContent = new Date().toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+saat(); setInterval(saat, 15000);
+try { $("analist").value = localStorage.getItem("analist") || ""; } catch {}
+$("analist").oninput = () => { try { localStorage.setItem("analist", $("analist").value); } catch {} };
+setInterval(() => fetch("/api/durum").then(r => baglanti(r.ok), () => baglanti(false)), 20000);
+hesapla();                                     // sayfa dolu açılır
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "model_adi": "XGBoost",
+  "karar_esigi": 0.33,
+  "ozellik_sutunlari": [
+    "yas",
+    "yillik_gelir",
+    "ev_sahipligi",
+    "calisma_suresi",
+    "kredi_amaci",
+    "kredi_notu",
+    "kredi_tutari",
+    "kredi_gelir_orani",
+    "gecmis_temerrut",
+    "kredi_gecmisi_yili"
+  ],
+  "kategoriler": {
+    "ev_sahipligi": [
+      "MORTGAGE",
+      "OTHER",
+      "OWN",
+      "RENT"
+    ],
+    "kredi_amaci": [
+      "DEBTCONSOLIDATION",
+      "EDUCATION",
+      "HOMEIMPROVEMENT",
+      "MEDICAL",
+      "PERSONAL",
+      "VENTURE"
+    ],
+    "kredi_notu": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ],
+    "gecmis_temerrut": [
+      "N",
+      "Y"
+    ]
+  },
+  "egitim_araligi": {
+    "yas": [
+      20.0,
+      94.0
+    ],
+    "yillik_gelir": [
+      4080.0,
+      2039784.0
+    ],
+    "kredi_tutari": [
+      500.0,
+      35000.0
+    ],
+    "kredi_gelir_orani": [
+      0.0021,
+      0.83
+    ]
+  },
+  "egitim_satiri": 25927,
+  "test_satiri": 6482,
+  "test": {
+    "roc_auc": 0.9492,
+    "pr_auc": 0.907,
+    "log_loss": 0.1884,
+    "brier": 0.0513,
+    "tn": 4959,
+    "fp": 105,
+    "fn": 311,
+    "tp": 1107
+  }
+}
