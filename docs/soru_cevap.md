@@ -6,7 +6,7 @@ title: Kredi Riski Tahminleme - Hocanın Sorabileceği Sorular ve Cevaplar
 
 **1. Projenin amacı nedir?**
 
-Temerrüt olasılığını tahmin etmek, açıklamak, senaryoları karşılaştırmak ve eşiğe uygun tutarı aramak. Karar çalışanındır.
+Temerrüt olasılığını tahmin etmek ve kredi koşullarını karşılaştırmak. Karar çalışanındır.
 
 **2. Neden otomatik onay/ret yok?**
 
@@ -14,7 +14,7 @@ Model hata yapar, veride yapay kalıplar vardır ve kredi kararı hesap verebili
 
 **3. Karar destek sistemi ile tahmin modeli farkı nedir?**
 
-Model yalnızca olasılık verir; sistem doğrulama, açıklama, senaryo, optimizasyon ve raporlama ekler.
+Model yalnızca olasılık verir; sistem doğrulama, eşik, ödeme planı ve senaryo karşılaştırması ekler.
 
 **4. Üç aktör kimdir?**
 
@@ -40,7 +40,7 @@ Alanları başvuruda kolay sorulur; gelir, tutar, yaş ve geçmiş ödeme bilgis
 
 **9. Neden LendingClub değil?**
 
-Onu da denedik, sistem çalıştı (ROC-AUC 0,701). Daha büyük ve gerçek platform verisi ama form uzundu ve yaş yoktu. Skorlar farklı verilerde ölçüldüğü için doğrudan karşılaştırılamaz.
+Onu da denedik (ROC-AUC 0,701). Daha büyük ve gerçek platform verisi ama form uzundu ve yaş yoktu. Skorlar farklı verilerde ölçüldüğü için doğrudan karşılaştırılamaz.
 
 **10. German Credit neden değil?**
 
@@ -56,7 +56,7 @@ Evet, yapay eşikler: kredi/gelir oranı %31 ve üstü olan 2.247 kiracının, g
 
 **13. Yapay kayıtları neden silmediniz?**
 
-Silmek veriyi istediğimiz gibi şekillendirmek olurdu. Bunun yerine etkisini ölçtük: çıkarılınca ROC-AUC 0,869'dan 0,766'ya iniyor. Uygulama bu bölgelerde uyarı veriyor.
+Silmek veriyi istediğimiz gibi şekillendirmek olurdu. Etkisini ölçtük: testten çıkarılınca ROC-AUC 0,949'dan 0,912'ye, recall %78'den %62'ye iniyor. Panel bu bölgelerde uyarı veriyor.
 
 **14. Sınıf dengesizliği için SMOTE neden yok?**
 
@@ -80,25 +80,25 @@ Tahmin anında bilinmeyen bilginin eğitime girmesi; testte sahte başarı yarat
 
 Faiz, kredi verenin risk değerlendirmesinden sonra belirlenir.
 
-**19. Kredi notu neden çıkarıldı?**
+**19. Kredi notunu neden modelde bıraktınız?**
 
-Kredi verenin kendi risk notudur; cevabın bir kısmını hazır taşır. Notu D olanlarda temerrüt oranı C'ye göre bir anda yaklaşık üç katına çıkıyor.
+Bankada başvuru anında hazır bir not bulunduğunu varsaydık. Yoksa bu bir sızıntıdır. Bu yüzden etkisini ölçtük.
 
-**20. Sızıntının etkisini ölçtünüz mü?**
+**20. Kredi notu olmasa ne olurdu?**
 
-Evet: faiz ve kredi notu eklenince ROC-AUC 0,869'dan 0,942'ye çıkıyor.
+ROC-AUC 0,949'dan 0,908'e, recall %78'den %67'ye iner. Faizi eklemek ise neredeyse hiçbir şey değiştirmiyor (0,949).
 
-**21. Hazır kredi/gelir sütununu neden kullanmadınız?**
+**21. Kredi/gelir oranını neden yeniden hesapladınız?**
 
-İki basamağa yuvarlanmış. Senaryolarda tutarlı olması için oranı tutar ve gelirden biz hesaplıyoruz.
+Hazır sütun iki basamağa yuvarlanmış. Senaryolarda tutar değişince oranın tutarlı değişmesi için tutar ve gelirden hesaplıyoruz.
 
 **22. Vade neden modelde yok?**
 
-Veri setinde vade yok. Uygulamada yalnızca taksit hesabında kullanılıyor; riski etkilemediği ekranda yazıyor.
+Veri setinde vade yok. Panelde yalnızca ödeme planında kullanılıyor; riski etkilemediği ekranda yazıyor.
 
 **23. Ön işleme sızıntısını nasıl önlediniz?**
 
-Medyan, kırpma sınırı ve ölçekleme yalnızca eğitimde fit edildi.
+Medyan, ölçekleme ve one-hot aynı Pipeline içinde, yalnızca eğitim verisinde fit edildi.
 
 ## Modeller
 
@@ -108,7 +108,7 @@ z = beta0 + toplam(beta_i x_i); P = 1/(1+e^-z). Katsayılar log-loss en aza indi
 
 **25. Katsayı nasıl yorumlanır?**
 
-Standartlaştırılmış özellikte 1 std artış odds'u e^beta ile çarpar; diğerleri sabitken.
+Ölçeklenmiş sayısal özellikte 1 standart sapma artış odds'u e^beta ile çarpar; diğerleri sabitken.
 
 **26. XGBoost nedir?**
 
@@ -116,23 +116,23 @@ Her ağacın önceki hataları düzelttiği gradyan artırma yöntemi.
 
 **27. Overfitting'i nasıl kontrol ettiniz?**
 
-Erken durdurma, derinlik, min_child_weight, lambda, alt örnekleme ve ayrı test seti.
+Küçük öğrenme oranı (0,05), sınırlı derinlik (5), satır ve sütun örneklemesi (0,8), ayrı test seti ve çapraz doğrulama.
 
 **28. Hiperparametreler nasıl seçildi?**
 
-14 rastgele deneme, eğitim içinden ayrılan dilimde log-loss.
+Yaygın ve ılımlı değerler kullanıldı; geniş bir arama yapılmadı. Bu geliştirilebilir.
 
-**29. Monotonluk kısıtı nedir?**
+**29. Tutar azalınca risk neden bazen artıyor?**
 
-Seçili özellik artarken tahmin yalnız bir yönde değişebilir. Bedeli 0,03 ROC-AUC. Kısıtsız modelde 200 test başvurusunun 110 tanesinde gelir artınca risk yükseliyordu.
+Model bu konuda kısıtlanmadı ve veriyi ağaçlarla böler. Tutarı %20 azaltınca test kayıtlarının yaklaşık %9'unda risk 1 puandan fazla artıyor, 6.482 kayıttan 19'unda durum değişiyor. Kontrol modelinde kısıtla önledik; bedeli skor düşüşü.
 
 **30. Neden ana model XGBoost?**
 
-LR'den belirgin iyi (0,869 ve 0,800), LightGBM ile aynı düzeyde, TreeSHAP ile açıklanabilir.
+Test ROC-AUC 0,949; Random Forest 0,933, Lojistik Regresyon 0,873. Kaçan ve yanlış alarm sayıları da en düşük.
 
-**31. LightGBM sonucu?**
+**31. Random Forest ile farkı ne?**
 
-Test ROC-AUC 0,869; XGBoost ile hemen hemen aynı.
+Random Forest ağaçları bağımsız kurup ortalamasını alır; XGBoost art arda kurup hataları düzeltir. %33 eşiğinde Random Forest 326, XGBoost 311 temerrüt kaçırıyor.
 
 ## Metrikler ve eşik
 
@@ -144,9 +144,9 @@ Herkes öder diyen model %78,1 alır ama hiç temerrüt yakalamaz.
 
 Precision: işaretlenenlerin kaçı gerçekten temerrüt. Recall: temerrütlerin kaçı yakalandı.
 
-**34. ROC-AUC 0,87 ne demek?**
+**34. ROC-AUC 0,95 ne demek?**
 
-Rastgele bir temerrütlü, rastgele bir ödeyenden yaklaşık %87 olasılıkla daha yüksek skor alır. Yapay gruplar çıkınca bu %77'ye iner.
+Rastgele bir temerrütlü, rastgele bir ödeyenden yaklaşık %95 olasılıkla daha yüksek skor alır. Yapay gruplar çıkınca %91.
 
 **35. PR-AUC neden?**
 
@@ -156,21 +156,21 @@ Dengesiz sınıfta pozitif sınıfa odaklanır; taban çizgisi temerrüt oranıd
 
 Olasılık ile gerçekleşen (0/1) arasındaki ortalama kare fark; düşük iyidir.
 
-**37. Kalibrasyon nedir, nasıl yapıldı?**
+**37. Kalibrasyon nedir?**
 
-Tahmin edilen olasılığın gözlenen sıklığa uyması. Doğrulama setinde Platt ölçeklemesi.
+Tahmin edilen olasılığın gözlenen sıklığa uyması. XGBoost eğrisi köşegene yakın; ayrıca düzeltme yapmadık.
 
-**38. %25 eşiği nereden geliyor?**
+**38. %33 eşiği nereden geliyor?**
 
-C_FP/(C_FP+C_FN) = 1/4. p\*3 > (1-p)\*1 koşulundan. Puan olarak en az 75.
+Kaçanı 3, yanlış alarmı 1 puan saydık ve toplam cezanın en düşük olduğu eşiği aradık.
 
 **39. 3:1 gerçek mi?**
 
-Hayır, ekibin varsayımı. Arayüzden değiştirilebilir.
+Hayır, ekibin varsayımı. 1:1 ile %50, 4:1 ile %22 çıkıyor.
 
 **40. Bu eşikte kaç kişi incelemeye gider?**
 
-Test setinin yaklaşık %25'i; bunların %62'si gerçekten temerrüt.
+Test setinin %19'u; bunların %91'i gerçekten temerrüt.
 
 ## What-If, optimizasyon, açıklama
 
@@ -178,25 +178,25 @@ Test setinin yaklaşık %25'i; bunların %62'si gerçekten temerrüt.
 
 Hayır. Aynı model yeni girdiyle tahmin yapar.
 
-**42. Gelir değişince ne güncellenir?**
+**42. Tutar değişince ne güncellenir?**
 
-Kredi/gelir oranı ve taksitin gelire oranı.
+Kredi/gelir oranı, PD, taksit, toplam geri ödeme ve toplam faiz.
 
 **43. What-If nedensel mi?**
 
 Hayır. Modelin o profile ne dediğini gösterir.
 
-**44. Optimizasyon nasıl çalışır?**
+**44. En yüksek uygun tutarı nasıl buldunuz?**
 
-500 $ adımlarla bütün tutarlar denenir; destek içinde ve eşik altındaki en büyük tutar seçilir.
+500-35.000 $ arasını 100 $ adımla denedik; eşiğin altında kalan en büyük tutarı aldık. Bu rapor analizidir, panelde ayrı bir düğmesi yok.
 
-**45. Risk neden bir anda sıçrıyor?**
+**45. Ayşe'nin riski neden %97?**
 
-Ağaç tabanlı model basamaklı tahmin yapar. Örnekte 15.000 $ ile 17.000 $ arasında risk %19,6'dan %36,6'ya çıkıyor çünkü kredi/gelir oranı bir sınırı geçiyor.
+Kiracı ve kredi/gelir oranı %31,25. Veride %31 ve üstü kiracıların tamamı temerrütte; model bunu öğrenmiş. 12.000 $ isterse %7,4'e iniyor.
 
-**46. Uygun tutar yoksa?**
+**46. Eşiği kullanıcı değiştirebilir mi?**
 
-Sistem açıkça 'bulunamadı' der.
+Hayır. %33 serviste sabit; istekle gönderilirse servis reddediyor.
 
 **47. SHAP nedir?**
 
@@ -206,9 +206,9 @@ Oyun teorisindeki Shapley değerine dayanan katkı dağıtımı; toplamları tah
 
 Hayır, log-odds.
 
-**49. Risk puanı nasıl hesaplanır?**
+**49. Taksit nasıl hesaplanıyor?**
 
-600 + 50/ln2 \* ln(((1-p)/p)/4), 300-850. Findeks değildir.
+Anüite: Tutar × r / (1 − (1+r)^−n), r = yıllık faiz / 12. 15.000 $, %36, 24 ay: 885,71 $. Vergi, sigorta ve masraf dahil değil.
 
 ## Monte Carlo, teknik, etik
 
@@ -224,17 +224,17 @@ Evet, tek faktörlü Gauss kopulası; rho varsayımdır, kalibre edilmedi.
 
 Simülasyonların %99'unda zarar bu değerin altındadır.
 
-**53. Neden Streamlit?**
+**53. Neden FastAPI ve tek sayfa HTML?**
 
-Python içinde hızlı ve çok sayfalı; React + FastAPI bu kapsam için fazla karmaşık.
+Model Python'da olduğu için servis de Python; panel hafif, kurulumu kolay ve internet gerektirmiyor.
 
 **54. Testler neleri kapsıyor?**
 
-64 test: girdi, temizlik, yapay eşik uyarısı, sızıntı, monotonluk, what-if, optimizasyon, kayıt-yükleme, SHAP, Monte Carlo, rapor, performans, arayüz.
+84 test: defter sonucunun üretilmesi, servis-model uyumu, sabit eşik, hatalı girdiler, taksit, faiz ve vadenin PD'yi değiştirmemesi, uyarılar ve ayrıntılı ekranlar.
 
 **55. Model adil mi?**
 
-Tam olarak ölçemiyoruz. Yaş gruplarına baktık: yanlış alarm oranları yakın (%11,8-12,4), yakalama oranı 36 yaş üstünde daha düşük. Cinsiyet gibi bilgiler veride yok.
+Tam olarak ölçemiyoruz. Yaş gruplarında yanlış alarm %1,9-2,4 ve yakalama %76-80; farklar küçük. Cinsiyet gibi bilgiler veride yok.
 
 **56. Gerçek bankada kullanılabilir mi?**
 
@@ -246,12 +246,12 @@ Evet, veri kayabilir. PSI ve temerrüt takibi ile izlenmeli.
 
 **58. Yaşı kullanmak doğru mu?**
 
-Birçok ülkede kredi kararında yaş kullanımı sınırlıdır. Çıkarınca ROC-AUC yalnızca 0,003 düşüyor; gerek görülürse kolayca kaldırılır.
+Birçok ülkede kredi kararında yaş kullanımı sınırlıdır. Çıkarınca ROC-AUC yalnızca 0,002 düşüyor; gerek görülürse kolayca kaldırılır.
 
-**59. İlk çalışma defterinizde skor 0,949'du, neden düştü?**
+**59. Eşiği test verisinde seçmek doğru mu?**
 
-Orada kredi notu modele girmişti ve eşik test verisinde seçilmişti. İkisini düzelttik. Daha düşük ama daha güvenilir bir skor.
+İdeal değil, ayrı doğrulama seti daha doğru olurdu. Kontrol ettik: yalnız eğitim verisiyle %28 çıkıyor ve test cezası 1.051; %33'ünki 1.038.
 
 **60. Sonuç şans eseri olabilir mi?**
 
-Test seti dışında 5 katlı çapraz doğrulama yaptık: 0,869 ± 0,006.
+Eğitim verisinde 5 katlı çapraz doğrulama yaptık: 0,944 ± 0,002.

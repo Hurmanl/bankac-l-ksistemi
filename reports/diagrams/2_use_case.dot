@@ -1,5 +1,4 @@
 digraph G{graph[dpi=160,pad=0.3,nodesep=0.35,ranksep=0.4,fontname="DejaVu Sans"];node[shape=box,style="rounded,filled",fillcolor="#EFF6FF",color="#2563EB",fontname="DejaVu Sans",fontsize=11,fontcolor="#0F172A"];edge[color="#475569",fontname="DejaVu Sans",fontsize=9];rankdir=LR; U[label="Banka çalışanı",shape=box,fillcolor="#E2E8F0"]; S[label="Karar destek sistemi",fillcolor="#E2E8F0"]; M[label="ML modeli",fillcolor="#E2E8F0"];
-   node[shape=ellipse]; u1[label="Başvuru girme"]; u2[label="Risk analizini görme"]; u3[label="Senaryo deneme"]; u4[label="Optimum tutarı arama"]; u5[label="Rapor alma"]; u6[label="Portföy simülasyonu"];
-   v[label="Girdi doğrulama"]; t[label="Temerrüt olasılığı tahmini"]; x[label="Tahmini açıklama"];
-   U->{u1 u2 u3 u4 u5 u6}[arrowhead=none]; u1->v[style=dashed,label="include"]; {u2 u3 u4}->t[style=dashed,label="include"]; u2->x[style=dashed,label="include"];
-   v->S[arrowhead=none]; t->M[arrowhead=none]; x->M[arrowhead=none];}
+   node[shape=ellipse]; u1[label="Başvuru girme"]; u2[label="Risk ve ödeme özetini görme"]; u3[label="Senaryo ekleme"]; u4[label="Senaryoları karşılaştırma"];
+   v[label="Girdi doğrulama"]; o[label="Ödeme planı hesaplama"]; t[label="Temerrüt olasılığı tahmini"];
+   U->{u1 u2 u3 u4}[arrowhead=none]; u1->v[style=dashed,label="include"]; {u2 u3}->t[style=dashed,label="include"]; {u2 u3}->o[style=dashed,label="include"]; v->S[arrowhead=none]; o->S[arrowhead=none]; t->M[arrowhead=none];}

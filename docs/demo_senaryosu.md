@@ -1,19 +1,17 @@
 ---
-title: Kredi Riski Tahminleme - Canlı Demo Senaryosu (yaklaşık 6 dakika)
+title: Kredi Riski Tahminleme - Canlı Demo Senaryosu (yaklaşık 5 dakika)
 ---
 
-**Hazırlık:** `Baslat.bat` ile uygulamayı açın (http://localhost:8600), tarayıcıyı %90 yakınlaştırın. Uygulama gerçek bir test kaydıyla dolu açılır, ekstra hazırlık gerekmez. İnternet kesilirse uygulama yine çalışır (yalnızca yazı tipi değişir).
+**Hazırlık:** `Baslat.bat` dosyasına çift tıklayın; tarayıcı kendisi açılır. Panel dolu gelir. Analist alanına adınızı yazın. İnternet gerekmez (ilk kurulum hariç). Siyah pencereyi kapatmayın.
 
-| Süre | Menü / bölüm | Yapılacak | Söylenecek |
+| Süre | Yapılacak | Görülecek | Söylenecek |
 |---|---|---|---|
-| 0:00 | Başvuru Analizi (açılış ekranı) | Ekran dolu gelir: Test örneği #1, 17.000 $. Özet kartını göster | "Eğitimde görülmemiş gerçek bir kayıt: ödememe ihtimali %36,6, puan 63,4, gereken 75." |
-| 0:45 | Başvuru Analizi, Nedenler | İlk nedeni göster: kredi/gelir oranı %34 | "En büyük neden, istenen tutarın gelire göre yüksek olması." |
-| 1:15 | Başvuru Analizi, Öneri | Talep ve öneri sütunlarını karşılaştır | "15.000 $ eşiğe uyuyor; taksit ve toplam faiz de düşüyor." |
-| 2:00 | Senaryolar, Ne olursa? | Geliri önce %10, sonra %20 artır | "Risk basamaklı değişiyor: %10 yetmiyor, %20 sınırı geçiyor." |
-| 3:00 | Senaryolar, En yüksek tutar | "Eşik değişirse öneri nasıl değişir?" tablosunu göster | "Politika öneriyi değiştiriyor." |
-| 3:45 | Senaryolar, Risk haritası | Tutar × Konut durumu sekmesi | "Kiracılarda ani sıçrama var; veri setindeki yapay kuraldan geliyor." |
-| 4:30 | Senaryolar, Portföy | Korelasyon ρ değerini 0'dan 0,20'ye getir | "Kuyruk riski büyüyor." |
-| 5:00 | Model ve Rapor, Rapor indir | PDF indir ve aç | "Karar çalışana ait; rapor dosyaya eklenir." |
-| 5:30 | Model ve Rapor, Model başarısı | "Veri sorunları" sekmesi | "Skor 0,869; yapay gruplar çıkınca 0,766. Bunu saklamıyoruz." |
+| 0:00 | Açılış ekranını göster | Ayşe Y., 15.000 $: PD %97,2, RİSKLİ | "Sonuç kayıtlı modelden geliyor, eşik sabit %33." |
+| 0:40 | Sarı uyarıyı göster | Yapay veri kalıbı | "Bu veri setinde %31 üstü kiracıların tamamı temerrütte. Riskin abartılı olabileceğini sistem kendisi söylüyor." |
+| 1:20 | Senaryo tablosunu göster | 12.000 $: %7,4 UYGUN, 9.000 $: %6,9 UYGUN | "Tutar azalınca oran sınırın altına iniyor." |
+| 2:00 | Ev sahipliğini **İpotekli**, kredi notunu **D** yap, **Hesapla** | PD %36,05 RİSKLİ; 12.000 $ ile %27,2 UYGUN | "Yapay kuralın dışındaki daha gerçekçi bir örnek." |
+| 3:00 | Tutarı 14.000, vadeyi 36 yap, **Senaryo Ekle** | Tabloya yeni satır eklenir | "Kendi senaryomuzu da ekleyebiliyoruz." |
+| 3:40 | Yalnız vadeyi 48 yap, **Senaryo Ekle** | Taksit değişir, PD aynı kalır | "Faiz ve vade modele girmiyor, yalnızca ödeme planını değiştiriyor." |
+| 4:20 | Alttaki bilgi notunu göster | Karar destek açıklaması | "Kararı sistem değil, banka çalışanı veriyor." |
 
-**Yedek plan:** Uygulama açılmazsa `reports/screenshots/` klasöründeki görüntüler kullanılır.
+**Yedek plan:** Uygulama açılmazsa `reports/screenshots/panel.png` ve `panel_uygun.png` görüntülerini kullanın. 8600 doluysa uygulama başka bir port seçer ve adresi siyah pencereye yazar.

@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from sklearn.model_selection import train_test_split
 import shap
 from kredi_risk import config as C
 from kredi_risk.data import load_raw, clean, split, artifact_masks
@@ -69,7 +70,7 @@ def main():
     C.FIG_DIR.mkdir(parents=True, exist_ok=True)
     raw = load_raw()
     df = clean(raw)
-    train = split(df)[0]          # ilişki analizleri test setine bakmadan, eğitim verisinde yapılır
+    train = train_test_split(df, test_size=.2, random_state=42, stratify=df.default)[0]          # ilişki analizleri test setine bakmadan, eğitim verisinde yapılır
     y = train["default"]
 
     plt.figure(figsize=(7, 4.5))
@@ -204,22 +205,23 @@ def main():
                       comment="Taban log-odds değerinden başlanır, her değişkenin katkısı eklenir; son değer sigmoid ile olasılığa çevrilir."))
     (C.REPORT_DIR / "grafik_yorumlari.json").write_text(json.dumps(notes, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    ana = json.loads((C.REPORT_DIR / "ana_model.json").read_text(encoding="utf-8"))["yapay"]
     cmp_rows = [["Kayıt sayısı", "32.581", "396.030", "1.000"], ["Değişken sayısı", "12 (hedef dahil)", "27 (hedef dahil)", "20 + hedef (UCI)"],
                 ["Temerrüt / kötü oranı", "%21,82", "%19,61", "%30 (UCI)"], ["Yaş bilgisi", "Var", "Yok", "Var"],
                 ["Gelir bilgisi", "Var (yıllık)", "Var (yıllık)", "Yok"], ["Kredi tutarı", "Var", "Var", "Var"], ["Vade", "Yok", "36 / 60 ay", "Var (ay)"],
                 ["Güvenilirlik", "Kaynağı belgelenmemiş; yapay eşikler var", "Gerçek platform; üçüncü taraf alt küme", "Akademik klasik (1994)"],
                 ["What-If uygunluğu", "Tutar ve gelir için uygun; vade yok", "Tutar, gelir ve vade", "Düşük (gelir yok)"],
-                ["Sızıntı riski", "Faiz ve kredi notu (çıkarıldı)", "Faiz, not, adres", "Düşük"],
-                ["Denemedeki ROC-AUC (XGBoost, test)", dec3(b["meta"]["artifacts"]["test_hepsi"]["roc_auc"]) + " (yapay eşikler hariç " + dec3(b["meta"]["artifacts"]["test_haric"]["roc_auc"]) + ")", "0,701", "Denenmedi"],
+                ["Sızıntı riski", "Faiz (çıkarıldı), kredi notu (kullanıldı, etkisi ölçüldü)", "Faiz, not, adres", "Düşük"],
+                ["Denemedeki ROC-AUC (XGBoost, test)", dec3(ana["hepsi"]["roc_auc"]) + " (yapay eşikler hariç " + dec3(ana["uc_grup_haric"]["roc_auc"]) + ")", "0,701", "Denenmedi"],
                 ["Lisans / erişim", "Kaggle'da CC0 beyanı", "Özgün platform indirmeye kapalı; lisans net değil", "UCI, CC BY 4.0"]]
     pd.DataFrame(cmp_rows, columns=["Kriter", "Credit Risk Dataset (seçilen)", "LendingClub alt kümesi", "German Credit"]).to_csv(
         C.REPORT_DIR / "veri_seti_karsilastirma.csv", index=False)
     dd = [("person_age", "Yaş", "Başvuranın yaşı", "Girdi"), ("person_income", "Yıllık gelir", "Beyan edilen yıllık gelir", "Girdi"),
           ("person_home_ownership", "Konut durumu", "Kiracı / konut kredili / ev sahibi / diğer", "Girdi"),
           ("person_emp_length", "Çalışma süresi", "Yıl", "Girdi"), ("loan_intent", "Kredi amacı", "6 kategori", "Girdi"),
-          ("loan_grade", "Kredi notu", "A-G, kredi verenin notu", "Çıkarıldı"), ("loan_amnt", "Kredi tutarı", "Talep edilen tutar", "Girdi"),
+          ("loan_grade", "Kredi notu", "A-G, kredi verenin notu", "Girdi (etkisi ayrıca ölçüldü)"), ("loan_amnt", "Kredi tutarı", "Talep edilen tutar", "Girdi"),
           ("loan_int_rate", "Faiz oranı", "Uygulanan faiz (%)", "Çıkarıldı"), ("loan_status", "Kredi durumu", "0: ödedi, 1: temerrüt", "Hedef"),
-          ("loan_percent_income", "Kredi/gelir oranı", "Tutar / gelir (yuvarlanmış)", "Çıkarıldı (yeniden hesaplandı)"),
+          ("loan_percent_income", "Kredi/gelir oranı", "Tutar / gelir", "Girdi (yeniden hesaplandı)"),
           ("cb_person_default_on_file", "Geçmişte ödememe", "Y / N", "Girdi"), ("cb_person_cred_hist_length", "Kredi geçmişi", "Yıl", "Girdi")]
     why = {"loan_grade": C.EXCLUDED["grade"], "loan_int_rate": C.EXCLUDED["int_rate"], "loan_percent_income": C.EXCLUDED["loan_percent_income"]}
     pd.DataFrame([dict(sutun=a, turkce=b_, anlam=c, veri_tipi="metin" if raw[a].dtype.kind not in "if" else ("tam sayı" if raw[a].dtype.kind == "i" else "ondalık sayı"),

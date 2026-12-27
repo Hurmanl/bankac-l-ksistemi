@@ -4,10 +4,10 @@ person_income,Yıllık gelir,Beyan edilen yıllık gelir,tam sayı,0.0,Girdi,Ba�
 person_home_ownership,Konut durumu,Kiracı / konut kredili / ev sahibi / diğer,metin,0.0,Girdi,Başvuru anında bilinebilir.
 person_emp_length,Çalışma süresi,Yıl,ondalık sayı,2.747,Girdi,Başvuru anında bilinebilir.
 loan_intent,Kredi amacı,6 kategori,metin,0.0,Girdi,Başvuru anında bilinebilir.
-loan_grade,Kredi notu,"A-G, kredi verenin notu",metin,0.0,Çıkarıldı,Kredi verenin risk notu; hedefi dolaylı olarak taşır (sızıntı).
+loan_grade,Kredi notu,"A-G, kredi verenin notu",metin,0.0,Girdi (etkisi ayrıca ölçüldü),Kredi verenin risk notu; hedefi dolaylı olarak taşır (sızıntı).
 loan_amnt,Kredi tutarı,Talep edilen tutar,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.
 loan_int_rate,Faiz oranı,Uygulanan faiz (%),ondalık sayı,9.564,Çıkarıldı,"Faiz, kredi verenin risk değerlendirmesinden sonra belirlenir (sızıntı)."
 loan_status,Kredi durumu,"0: ödedi, 1: temerrüt",tam sayı,0.0,Hedef,Başvuru anında bilinebilir.
-loan_percent_income,Kredi/gelir oranı,Tutar / gelir (yuvarlanmış),ondalık sayı,0.0,Çıkarıldı (yeniden hesaplandı),Ham sütun iki basamağa yuvarlanmış; oran tutar ve gelirden yeniden hesaplanır.
+loan_percent_income,Kredi/gelir oranı,Tutar / gelir,ondalık sayı,0.0,Girdi (yeniden hesaplandı),Ham sütun iki basamağa yuvarlanmış; oran tutar ve gelirden yeniden hesaplanır.
 cb_person_default_on_file,Geçmişte ödememe,Y / N,metin,0.0,Girdi,Başvuru anında bilinebilir.
 cb_person_cred_hist_length,Kredi geçmişi,Yıl,tam sayı,0.0,Girdi,Başvuru anında bilinebilir.

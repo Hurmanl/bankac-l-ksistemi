@@ -7,9 +7,9 @@ title: Kredi Riski Tahminleme - Ekip Görev Dağılımı ve Çalışma Planı
 | Kişi | Ana sorumluluk | Dosyalar | Yedek olarak bileceği bölüm |
 |---|---|---|---|
 | 1 | İş analizi, veri seti, temizlik, EDA | data.py, scripts/eda.py, notebook 01 | 2. kişinin modelleri |
-| 2 | Lojistik regresyon, XGBoost, değerlendirme | features.py, model.py, scripts/train.py, notebook 02 | 3. kişinin simülasyonu |
-| 3 | What-If, optimizasyon, harita, Monte Carlo | engine.py, montecarlo.py, notebook 03 | 4. kişinin arayüzü |
-| 4 | Arayüz, entegrasyon, raporlama, test | app/, reporting.py, storage.py, tests/ | 1. kişinin veri bölümü |
+| 2 | Lojistik regresyon, XGBoost, değerlendirme | web/egit.py, scripts/analiz.py, notebook 02 | 3. kişinin simülasyonu |
+| 3 | What-If, optimizasyon, harita, Monte Carlo | web/api.py, montecarlo.py, notebook 03 | 4. kişinin arayüzü |
+| 4 | Arayüz, entegrasyon, raporlama, test | web/index.html, tests/ | 1. kişinin veri bölümü |
 
 Her hafta 45 dakikalık "öğretme oturumu": bir kişi kendi bölümünü yedeğine anlatır ve yedeği kodu çalıştırır.
 

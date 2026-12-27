@@ -11,31 +11,26 @@ HEAD = ('digraph G{graph[dpi=160,pad=0.3,nodesep=0.35,ranksep=0.4,fontname="Deja
         'edge[color="#475569",fontname="DejaVu Sans",fontsize=9];')
 Q = 'shape=diamond,style=filled,fillcolor="#FEF3C7",color="#F59E0B"'
 G = {
- "1_is_akisi": f'''rankdir=TB; a[label="Banka çalışanı başvuruyu girer"]; b[label="Geçerli mi?",{Q}]; c[label="Hata mesajı, düzeltme"];
-   d[label="Kredi/gelir oranını hesapla"]; e[label="Model temerrüt olasılığını tahmin eder"]; f[label="Risk eşiğiyle karşılaştırma"];
-   g[label="Risk ve nedenleri (SHAP)"]; h[label="Alternatif koşul gerekli mi?",{Q}]; i[label="What-If: aynı model, yeni girdi"];
-   j[label="Eşiğe uygun en yüksek tutar"]; k[label="Öneriler ve varsayımlar"]; l[label="Nihai karar: banka çalışanı",fillcolor="#D1FAE5",color="#10B981"];
-   a->b; b->c[label="Hayır"]; c->a; b->d[label="Evet"]; d->e->f->g->h; h->i[label="Evet"]; i->j->k->l; h->k[label="Hayır"];''',
+ "1_is_akisi": f'''rankdir=TB; a[label="Banka çalışanı profili ve kredi koşullarını girer"]; b[label="Bilgiler geçerli mi?",{Q}]; c[label="Alan bazında hata mesajı"];
+   d[label="Kredi/gelir oranını hesapla"]; e[label="XGBoost temerrüt olasılığını (PD) tahmin eder"]; f[label="PD %33 eşiğinin altında mı?",{Q}];
+   g[label="UYGUN",fillcolor="#D1FAE5",color="#059669"]; h[label="RİSKLİ",fillcolor="#FEE2E2",color="#DC2626"]; p[label="Taksit, toplam geri ödeme, toplam faiz"]; i[label="Senaryoları karşılaştır (-%20, -%40, özel)"];
+   l[label="Nihai karar: banka çalışanı",fillcolor="#D1FAE5",color="#059669"]; a->b; b->c[label="Hayır"]; c->a; b->d[label="Evet"]; d->e->f; f->g[label="Evet"]; f->h[label="Hayır"]; g->p; h->p; p->i->l; i->a[label="Yeni koşul",style=dashed];''',
  "2_use_case": '''rankdir=LR; U[label="Banka çalışanı",shape=box,fillcolor="#E2E8F0"]; S[label="Karar destek sistemi",fillcolor="#E2E8F0"]; M[label="ML modeli",fillcolor="#E2E8F0"];
-   node[shape=ellipse]; u1[label="Başvuru girme"]; u2[label="Risk analizini görme"]; u3[label="Senaryo deneme"]; u4[label="Optimum tutarı arama"]; u5[label="Rapor alma"]; u6[label="Portföy simülasyonu"];
-   v[label="Girdi doğrulama"]; t[label="Temerrüt olasılığı tahmini"]; x[label="Tahmini açıklama"];
-   U->{u1 u2 u3 u4 u5 u6}[arrowhead=none]; u1->v[style=dashed,label="include"]; {u2 u3 u4}->t[style=dashed,label="include"]; u2->x[style=dashed,label="include"];
-   v->S[arrowhead=none]; t->M[arrowhead=none]; x->M[arrowhead=none];''',
- "3_mimari": '''rankdir=TB; subgraph cluster_ui{label="Sunum katmanı (Streamlit)"; color="#94A3B8"; p1[label="Özet / Başvuru Analizi"]; p2[label="Senaryolar"]; p3[label="Model ve Rapor"];}
-   subgraph cluster_app{label="Uygulama katmanı (kredi_risk)"; color="#94A3B8"; e[label="engine: doğrulama, senaryo, optimizasyon"]; mc[label="montecarlo"]; r[label="reporting"]; st[label="storage"];}
-   subgraph cluster_m{label="Model katmanı"; color="#94A3B8"; fb[label="FeatureBuilder"]; rm[label="RiskModel: XGBoost + kalibrasyon + SHAP"];}
-   db[label="SQLite",shape=cylinder]; art[label="Model paketi (joblib)",shape=cylinder]; raw[label="credit_risk_dataset.csv",shape=cylinder]; tr[label="scripts/train.py"];
-   {p1 p2}->e; p3->mc; p3->r; e->fb->rm; st->db; p1->st; raw->tr->art->rm;''',
- "4_veri_akisi": '''rankdir=LR; U[label="Banka çalışanı",fillcolor="#E2E8F0"]; p1[label="1.0 Doğrula",shape=circle]; p2[label="2.0 Özellik üret",shape=circle]; p3[label="3.0 Tahmin et",shape=circle];
-   p4[label="4.0 Açıkla / Simüle et",shape=circle]; d1[label="D1 Model paketi",shape=cylinder]; d2[label="D2 Analiz kayıtları",shape=cylinder];
-   U->p1[label="başvuru"]; p1->U[label="hata"]; p1->p2[label="temiz veri"]; p2->p3[label="özellik vektörü"]; d1->p2; d1->p3; p3->p4[label="PD"]; p4->U[label="risk, neden, öneri"]; p3->d2; d2->U[label="özet"];''',
- "5_ml_sureci": '''rankdir=TB; a[label="Ham veri 32.581 x 12"]; b[label="Temizlik (32.409 kayıt), faiz ve notu çıkar"]; c[label="Tabakalı ayrım 70 / 15 / 15"]; d[label="Dönüşümleri yalnız eğitimden öğren"];
-   e[label="LR, XGBoost, LightGBM eğit"]; f[label="Hiperparametre seçimi (eğitim içi dilim)"]; g[label="Platt kalibrasyonu + eşik taraması (doğrulama)"]; h[label="Son değerlendirme (test)"]; i[label="Model paketini kaydet"];
-   a->b->c->d->f->e->g->h->i;''',
- "6_whatif": f'''a[label="Tutar veya gelir değiştir"]; b[label="Girdi geçerli mi?",{Q}]; c[label="Uyarı"]; d[label="Kredi/gelir oranını yeniden hesapla\\n(vade yalnızca taksiti değiştirir)"];
-   e[label="Aynı model ile tahmin"]; f[label="Delta = (yeni PD - eski PD) x 100 puan"]; g[label="Gösterge, grafik, tabloyu güncelle"]; a->b; b->c[label="Hayır"]; b->d[label="Evet"]; d->e->f->g;''',
- "7_optimizasyon": f'''a[label="Min, maks, adım, eşik"]; b[label="Tüm tutarları üret"]; c[label="Her tutar için PD tahmini"]; d[label="Destek aralığında VE PD <= eşik ?",{Q}];
-   e[label="Ele"]; f[label="Uygun listeye ekle"]; g[label="Liste boş mu?",{Q}]; h[label="'Uygun tutar bulunamadı'"]; i[label="En büyük uygun tutar"]; a->b->c->d; d->e[label="Hayır"]; d->f[label="Evet"]; e->g; f->g; g->h[label="Evet"]; g->i[label="Hayır"];''',
+   node[shape=ellipse]; u1[label="Başvuru girme"]; u2[label="Risk ve ödeme özetini görme"]; u3[label="Senaryo ekleme"]; u4[label="Senaryoları karşılaştırma"];
+   v[label="Girdi doğrulama"]; o[label="Ödeme planı hesaplama"]; t[label="Temerrüt olasılığı tahmini"];
+   U->{u1 u2 u3 u4}[arrowhead=none]; u1->v[style=dashed,label="include"]; {u2 u3}->t[style=dashed,label="include"]; {u2 u3}->o[style=dashed,label="include"]; v->S[arrowhead=none]; o->S[arrowhead=none]; t->M[arrowhead=none];''',
+ "3_mimari": '''rankdir=TB; subgraph cluster_ui{label="Tarayıcı"; color="#94A3B8"; p1[label="web/index.html\\nTek sayfa panel (Tailwind)"];}
+   subgraph cluster_app{label="Servis: web/api.py (FastAPI)"; color="#94A3B8"; e1[label="Girdi doğrulama"]; e2[label="Oran hesabı ve sütun sırası"]; e3[label="Sabit %33 eşik"]; e4[label="Taksit hesabı"];}
+   m1[label="kredi_modeli.joblib\\nÖn işleme + XGBoost",shape=cylinder]; m2[label="model_meta.json",shape=cylinder]; tr[label="web/egit.py (eğitim)"]; raw[label="credit_risk_dataset.csv",shape=cylinder];
+   p1->e1[label="POST /api/what-if (JSON)"]; e1->e2->e3; e1->e4; e2->m1[label="tahmin",dir=both]; m2->e2; raw->tr; tr->m1; tr->m2; e3->p1[label="PD, durum, ödeme özeti",constraint=false];''',
+ "4_veri_akisi": '''rankdir=LR; U[label="Banka çalışanı",fillcolor="#E2E8F0"]; p1[label="1.0 Doğrula",shape=circle]; p2[label="2.0 Oranı\\nhesapla",shape=circle]; p3[label="3.0 Tahmin et",shape=circle]; p4[label="4.0 Eşik ve\\nödeme özeti",shape=circle];
+   d1[label="D1 Model dosyası",shape=cylinder]; U->p1[label="profil, koşullar"]; p1->U[label="hata"]; p1->p2[label="geçerli veri"]; p2->p3[label="10 özellik"]; d1->p3; p3->p4[label="PD"]; p4->U[label="durum, taksit, senaryo"];''',
+ "5_ml_sureci": '''rankdir=TB; a[label="Ham veri 32.581 x 12"]; b[label="Tekrar ve hatalı kayıtları sil (32.409)"]; c[label="Faiz oranını çıkar, kredi/gelir oranını yeniden hesapla"]; d[label="Tabakalı ayrım %80 eğitim / %20 test"];
+   e[label="Medyan, ölçekleme, one-hot (yalnız eğitimden)"]; f[label="Lojistik Regresyon, Random Forest, XGBoost"]; g[label="Test sonuçlarını karşılaştır"]; h[label="Maliyete göre eşik: 3:1, %33"]; i[label="Modeli ve meta bilgisini kaydet"]; a->b->c->d->e->f->g->h->i;''',
+ "6_whatif": f'''a[label="Tutar, faiz veya vade değiştir"]; b[label="Girdi geçerli mi?",{Q}]; c[label="Hata mesajı"]; d[label="Kredi/gelir oranı = tutar / gelir"]; e[label="Aynı model ile PD tahmini"]; t[label="Taksit = anüite (tutar, faiz, vade)"];
+   f[label="PD >= %33 ise RİSKLİ"]; g[label="Senaryo tablosuna yaz"]; a->b; b->c[label="Hayır"]; b->d[label="Evet"]; b->t; d->e->f->g; t->g;''',
+ "7_optimizasyon": f'''a[label="500 - 35.000 $ arası 100 $ adım"]; c[label="Her tutar için PD tahmini"]; d[label="PD < %33 ?",{Q}]; e[label="Ele"]; f[label="Uygun listeye ekle"]; g[label="Liste boş mu?",{Q}]; h[label="Uygun tutar yok"]; i[label="En büyük uygun tutar"];
+   a->c->d; d->e[label="Hayır"]; d->f[label="Evet"]; e->g; f->g; g->h[label="Evet"]; g->i[label="Hayır"];''',
 }
 
 

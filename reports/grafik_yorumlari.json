@@ -17,22 +17,22 @@
  {
   "file": "04_gecmis_odememe.png",
   "title": "Geçmişte ödememe ve temerrüt ilişkisi",
-  "comment": "Kaydı olanlarda temerrüt %37,4, olmayanlarda %18,5. Başvuru anında bilinen en güçlü geçmiş bilgisidir."
+  "comment": "Kaydı olanlarda temerrüt %37,0, olmayanlarda %18,6. Başvuru anında bilinen en güçlü geçmiş bilgisidir."
  },
  {
   "file": "05_gelir_temerrut.png",
   "title": "Gelir ve temerrüt ilişkisi",
-  "comment": "En yüksek temerrüt 4.200-35.000 diliminde (%43,8), en düşük 86.000-2.039.784 diliminde (%9,2). Gelir arttıkça risk azalma eğilimindedir."
+  "comment": "En yüksek temerrüt 4.080-35.000 diliminde (%43,5), en düşük 86.000-2.039.784 diliminde (%9,3). Gelir arttıkça risk azalma eğilimindedir."
  },
  {
   "file": "06_tutar_temerrut.png",
   "title": "Kredi tutarı ve temerrüt ilişkisi",
-  "comment": "Temerrüt oranı 4.500-7.000 diliminde %17,1, 14.500-35.000 diliminde %30,8. Büyük tutarlar daha riskli görünür; bu tek değişkenli ilişki nedensellik kanıtı değildir."
+  "comment": "Temerrüt oranı 4.400-6.800 diliminde %17,6, 14.500-35.000 diliminde %31,2. Büyük tutarlar daha riskli görünür; bu tek değişkenli ilişki nedensellik kanıtı değildir."
  },
  {
   "file": "07_kredi_gelir.png",
   "title": "Kredi/gelir oranı ve temerrüt ilişkisi",
-  "comment": "Kredi/gelir oranı yükseldikçe temerrüt belirgin artar (0,00-0,08: %10,5; 0,25-0,83: %52,4). What-if analizinin temel mekanizmasıdır."
+  "comment": "Kredi/gelir oranı yükseldikçe temerrüt belirgin artar (0,00-0,08: %10,6; 0,25-0,83: %52,5). What-if analizinin temel mekanizmasıdır."
  },
  {
   "file": "08_yapay_esik.png",
@@ -42,17 +42,17 @@
  {
   "file": "09_calisma_suresi.png",
   "title": "Çalışma süresi ve temerrüt ilişkisi",
-  "comment": "En yüksek oran 'Boş' grubunda (%34,9), en düşük '10+' grubunda (%16,3). Çalışma süresi arttıkça risk azalma eğilimindedir; bilginin boş olması da risk işaretidir."
+  "comment": "En yüksek oran 'Boş' grubunda (%33,0), en düşük '10+' grubunda (%16,1). Çalışma süresi arttıkça risk azalma eğilimindedir; bilginin boş olması da risk işaretidir."
  },
  {
   "file": "10_konut.png",
   "title": "Konut sahipliği ve temerrüt ilişkisi",
-  "comment": "Kiracılarda temerrüt %31,7, ev sahiplerinde %7,7, konut kredililerde %12,5. 'Diğer' grubu çok küçük olduğundan yorumlanmamalıdır."
+  "comment": "Kiracılarda temerrüt %31,7, ev sahiplerinde %7,4, konut kredililerde %12,5. 'Diğer' grubu çok küçük olduğundan yorumlanmamalıdır."
  },
  {
   "file": "11_kredi_amaci.png",
   "title": "Kredi kullanım amacı analizi",
-  "comment": "En riskli amaç 'Borç birleştirme' (%28,4), en az riskli 'Girişim' (%15,2)."
+  "comment": "En riskli amaç 'Borç birleştirme' (%28,5), en az riskli 'Girişim' (%15,3)."
  },
  {
   "file": "12_korelasyon.png",

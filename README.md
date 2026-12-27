@@ -35,7 +35,7 @@ python -m scripts.eda                   # grafikler ve veri sözlüğü
 python -m pytest -q                     # testler (veri dosyası gerekir)
 ```
 
-Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` ve `docker run -p 8501:8501 kredi-risk`
+Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` ve `docker run -p 8600:8600 kredi-risk`
 
 `models/*.joblib` pickle tabanlıdır: yalnızca kendi ürettiğiniz model dosyasını yükleyin. Kütüphane sürümü farklıysa modeli yeniden eğitin.
 
@@ -43,18 +43,11 @@ Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` 
 
 | Dosya | Görevi |
 |---|---|
-| kredi_risk/config.py | Sabitler, değişken listeleri, varsayımlar |
-| kredi_risk/data.py | Okuma, temizlik, ayrım |
-| kredi_risk/features.py | Özellik mühendisliği |
-| kredi_risk/model.py | Model sarmalayıcı, kalibrasyon, SHAP |
-| kredi_risk/engine.py | Doğrulama, What-If, optimizasyon, harita, puan |
-| kredi_risk/montecarlo.py | Portföy simülasyonu |
-| kredi_risk/reporting.py | PDF ve Excel |
-| kredi_risk/storage.py | SQLite analiz geçmişi (MySQL kullanılmadı) |
 | web/api.py | Ana arayüzün servisi: POST /api/what-if (FastAPI) |
 | web/index.html | Ana arayüz (tek sayfa, Tailwind) |
 | web/egit.py | Ana arayüzün modeli: models/kredi_modeli.joblib ve model_meta.json |
-| app/ | Streamlit arayüzü (streamlit_app.py, views.py, ui.py, logo) |
+| scripts/analiz.py | Rapor ve sunumdaki ana model sayıları ve grafikleri |
+| app/, kredi_risk/ | İsteğe bağlı ayrıntılı ekranlar ve kontrol modeli (kredi notu kullanmaz, sonuçları panelden farklıdır) |
 | scripts/ | train, eda, diagrams, facts, notebooks, report.js, deck.js, speech |
 | tests/ | Birim ve arayüz testleri |
 | notebooks/ | 3 çalıştırılmış Jupyter notebook |
@@ -62,4 +55,4 @@ Docker (isteğe bağlı, bu teslimde denenmedi): `docker build -t kredi-risk .` 
 | docs/ | Rapor, sunum, konuşma, demo, soru-cevap, ekip planı, öğrenme notları |
 
 ## Sınırlılıklar
-Veri setinin kaynağı ayrıntılı belgelenmemiştir ve yapay eşikler içerir. Test ROC-AUC 0,869; yapay gruplar hariç 0,766. Vade ve tarih yoktur. Türkiye'ye genellenemez. Ayrıntılar raporda.
+Ana model: test ROC-AUC 0,949; verideki yapay gruplar hariç 0,912; kredi notu olmadan 0,908. Karar eşiği test verisinde seçilmiştir. Vade ve tarih veride yoktur. Türkiye'ye genellenemez. Ayrıntılar raporda.

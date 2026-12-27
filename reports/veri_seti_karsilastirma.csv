@@ -8,6 +8,6 @@ Kredi tutarı,Var,Var,Var
 Vade,Yok,36 / 60 ay,Var (ay)
 Güvenilirlik,Kaynağı belgelenmemiş; yapay eşikler var,Gerçek platform; üçüncü taraf alt küme,Akademik klasik (1994)
 What-If uygunluğu,Tutar ve gelir için uygun; vade yok,"Tutar, gelir ve vade",Düşük (gelir yok)
-Sızıntı riski,Faiz ve kredi notu (çıkarıldı),"Faiz, not, adres",Düşük
-"Denemedeki ROC-AUC (XGBoost, test)","0,869 (yapay eşikler hariç 0,766)","0,701",Denenmedi
+Sızıntı riski,"Faiz (çıkarıldı), kredi notu (kullanıldı, etkisi ölçüldü)","Faiz, not, adres",Düşük
+"Denemedeki ROC-AUC (XGBoost, test)","0,949 (yapay eşikler hariç 0,912)","0,701",Denenmedi
 Lisans / erişim,Kaggle'da CC0 beyanı,Özgün platform indirmeye kapalı; lisans net değil,"UCI, CC BY 4.0"
